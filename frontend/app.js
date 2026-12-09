@@ -114,6 +114,17 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function initPreloader() {
+  const preloader = document.querySelector("#aipci-preloader");
+  if (!preloader) return;
+  document.documentElement.classList.add("preloader-active");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    preloader.classList.add("is-done");
+    document.documentElement.classList.remove("preloader-active");
+  }, reduce ? 120 : 1400);
+}
+
 function setRunState(label, className) {
   const state = $("#run-state");
   if (!state) return;
@@ -1066,6 +1077,7 @@ function wireWorkspace() {
 }
 
 function init() {
+  initPreloader();
   initChrome();
   wireWorkspace();
 }

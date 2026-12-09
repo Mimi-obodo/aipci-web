@@ -2,21 +2,6 @@
   "use strict";
   var VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
   function make(tag, className, text) { var node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; }
-  function enhanceCurriculum() {
-    document.querySelectorAll(".academy-curriculum").forEach(function (list) {
-      if (list.dataset.enhanced) return;
-      list.dataset.enhanced = "true";
-      Array.from(list.children).forEach(function (row, index) {
-        var details = document.createElement("details"); details.className = "academy-curriculum-item";
-        var summary = document.createElement("summary"); summary.innerHTML = row.innerHTML; details.appendChild(summary);
-        var body = make("div", "academy-curriculum-body", "This lesson combines a short explanation, a practical payroll check, and immediate feedback.");
-        var start = make("a", "academy-lesson-start", "Open lesson in player ↗");
-        var hash = location.hash.split("/"); var slug = hash[3] || "payroll-foundations";
-        start.href = "#/academy/course/" + slug + "/learn?lesson=" + index; start.target = "_blank"; start.rel = "noopener";
-        body.appendChild(start); details.appendChild(body); list.replaceChild(details, row);
-      });
-    });
-  }
   function enhancePlayer() {
     var view = document.querySelector(".academy-lesson-view"); if (!view) return;
     if (!view.querySelector(".academy-video")) {
@@ -30,6 +15,6 @@
   function enhanceDocsPlayer() {
     document.querySelectorAll(".academy-player-layout aside .player-lesson:not([data-lesson])").forEach(function (node, index) { if (node.classList.contains("player-quiz-link")) return; node.dataset.lesson = String(index); node.setAttribute("role", "button"); node.tabIndex = 0; });
   }
-  function enhance() { enhanceCurriculum(); enhanceDocsPlayer(); enhancePlayer(); }
+  function enhance() { enhanceDocsPlayer(); enhancePlayer(); }
   enhance(); window.addEventListener("hashchange", function () { window.setTimeout(enhance, 20); });
 })();
