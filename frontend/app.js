@@ -297,7 +297,7 @@ function initChrome() {
       showPage(btn.dataset.pageTarget || "home", { tab: btn.dataset.tabTarget, route: btn.dataset.route });
     });
   });
-  const hashToPage = { purpose:"purpose", how:"how", agents:"agents", sources:"sources", workspace:"workspace", check:"check", training:"training", akai:"akai", rubric:"rubric", chat:"chat", bb:"bb", adoption:"adoption", about:"about", top:"home", home:"home", "training/akai":"akai", "training/rubric":"rubric" };
+  const hashToPage = { purpose:"purpose", how:"how", agents:"agents", sources:"sources", workspace:"workspace", check:"check", training:"training", akai:"akai", rubric:"rubric", chat:"chat", bb:"bb", adoption:"adoption", about:"about", academy:"academy", top:"home", home:"home", "training/akai":"akai", "training/rubric":"rubric" };
   function handleHash() {
     const raw = (location.hash || "#/home").replace(/^#\/?/, "");
     const route = raw;
