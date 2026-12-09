@@ -27,7 +27,7 @@
     "WT-001":
       "Wage tax is withheld from gross pay in bands. The first band uses " +
       "[bracket rate, to verify]. For this case, confirm the taxable wage first, " +
-      "then apply the band rate. This prototype does not calculate a final amount.",
+      "then apply the band rate. AIPCI does not calculate a final amount.",
     "WT-002":
       "The payroll tax credit reduces the wage tax that is withheld. The credit is " +
       "[credit amount, to verify]. Confirm the worker qualifies before applying it.",

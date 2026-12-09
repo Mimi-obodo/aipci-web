@@ -1,0 +1,4 @@
+trainee_id,synthetic,period,k1_completion_on_time,k2_assessment_quality,k3_active_use,k4_verification_rate,k5_confidence_gain,last_updated
+TR-0042,true,2026-12,8,7,6,8,5,2026-12-09
+TR-0043,true,2026-12,7,6,5,7,6,2026-12-09
+TR-0044,true,2026-12,9,8,7,9,7,2026-12-09

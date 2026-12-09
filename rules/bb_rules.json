@@ -1,0 +1,35 @@
+{
+  "version": "bb-rules-v1",
+  "source_policy": "No source, no answer",
+  "allowed_intents": [
+    "teach",
+    "quiz",
+    "payroll_process",
+    "akai_training",
+    "source_explanation",
+    "weekly_public_update"
+  ],
+  "escalation_triggers": [
+    "urgent",
+    "pay missing",
+    "specific case",
+    "safety",
+    "my pay",
+    "payslip"
+  ],
+  "blocked_data": [
+    "name",
+    "BSN",
+    "IBAN",
+    "email",
+    "phone",
+    "credential",
+    "payslip"
+  ],
+  "sources": [
+    "https://www.belastingdienst.nl/",
+    "https://www.uwv.nl/",
+    "https://www.deel.com/",
+    "https://developer.deel.com/"
+  ]
+}

@@ -13,11 +13,13 @@ from backend.agents.processor import Processor
 from backend.agents.tutor import Tutor
 from backend.agents.validator import Validator
 from backend.audit_log import AuditLog, payload_hash
+from backend.bb import BBChat
 from backend.config import Settings, load_settings
 from backend.db import get_case, init_db, now_iso, save_case
 from backend.gate import HumanGate
 from backend.llm import LLMClient
 from backend.rules import RuleStore
+from backend.v3 import SCENARIOS, RUBRIC, RUBRIC_SCALE, calculate_adoption, calculate_training
 
 _FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 
@@ -40,6 +42,11 @@ class AnswerRequest(BaseModel):
     escalate: str = Field(default="")
 
 
+class BBChatRequest(BaseModel):
+    message: str = Field(default="")
+    history: list[dict[str, Any]] = Field(default_factory=list)
+
+
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     settings = settings or load_settings()
     init_db(settings.db_path)
@@ -52,12 +59,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     validator = Validator(store, settings.confidence_threshold)
     gate = HumanGate(settings.db_path, audit)
     tutor = Tutor(settings.db_path, store)
+    bb = BBChat(llm)
 
     app = FastAPI(
         title="AIPCI",
         description=(
-            "AI Payroll Compliance Investigator prototype for ten jurisdictions. "
-            "Illustrative rules only. A human makes every pay decision."
+            "AI Payroll Compliance Investigator for ten jurisdictions. "
+            "Sample rules only. A human makes every pay decision."
         ),
         version="1.0.0",
     )
@@ -88,6 +96,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "confidence_threshold": settings.confidence_threshold,
             "rule_version": store.version,
             "rule_status": store.status,
+            "stage_seconds": settings.stage_seconds,
         }
 
     @app.get("/api/rules")
@@ -271,6 +280,41 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/training/progress")
     def training_progress() -> dict[str, Any]:
         return tutor.progress()
+
+    @app.get("/api/v3/scenarios")
+    @app.get("/api/scenarios")
+    def v3_scenarios() -> dict[str, Any]:
+        return {
+            "version": "v3",
+            "source": "synthetic",
+            "offline": True,
+            "live_payroll_connection": False,
+            "scenarios": list(SCENARIOS),
+        }
+
+    @app.get("/api/v3/training/rubric")
+    @app.get("/api/training/rubric")
+    def v3_training_rubric() -> dict[str, Any]:
+        return {
+            "version": "v3",
+            "source": "synthetic",
+            "rubric": list(RUBRIC),
+            "scale": list(RUBRIC_SCALE),
+            "metrics": calculate_training(),
+        }
+
+    @app.get("/api/v3/adoption")
+    @app.get("/api/adoption")
+    def v3_adoption() -> dict[str, Any]:
+        return {
+            "version": "v3",
+            "source": "synthetic",
+            "kpis": calculate_adoption(stage_seconds=settings.stage_seconds),
+        }
+
+    @app.post("/api/bb/chat")
+    def bb_chat(request: BBChatRequest) -> dict[str, Any]:
+        return bb.answer(request.message, request.history)
 
     app.mount("/", StaticFiles(directory=str(_FRONTEND_DIR), html=True), name="frontend")
     return app

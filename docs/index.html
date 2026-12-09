@@ -41,6 +41,7 @@
       <button class="nav-link nav-link-button" type="button" data-page-target="how">How it works</button>
       <button class="nav-link nav-link-button" type="button" data-page-target="agents">Agents</button>
       <button class="nav-link nav-link-button" type="button" data-page-target="sources">Sources</button>
+      <button class="nav-link nav-link-button" type="button" data-page-target="chat">Chat with BB</button>
       <button class="nav-link nav-link-button" type="button" data-guide-open>How to use</button>
       <button class="nav-link nav-link-button" type="button" data-page-target="workspace" data-tab-target="workflow">Workspace</button>
       <button class="nav-link nav-link-button" type="button" data-page-target="workspace" data-tab-target="training">Training</button>
@@ -65,6 +66,7 @@
       <button type="button" data-page-target="how">How it works</button>
       <button type="button" data-page-target="agents">Agents</button>
       <button type="button" data-page-target="sources">Sources</button>
+      <button type="button" data-page-target="chat">Chat with BB</button>
       <button type="button" data-guide-open>How to use</button>
       <button type="button" data-page-target="workspace" data-tab-target="workflow">Workspace</button>
       <button type="button" data-page-target="workspace" data-tab-target="training">Training</button>
@@ -80,24 +82,25 @@
       <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
 
       <div class="hero-content">
-        <p class="hero-kicker">Three agents <span class="dot-sep" aria-hidden="true"></span> 14 seconds <span class="dot-sep" aria-hidden="true"></span> One human decision</p>
+        <p class="hero-kicker">Three agents <span class="dot-sep" aria-hidden="true"></span> Four gates <span class="dot-sep" aria-hidden="true"></span> One human decision</p>
         <h1 class="hero-title" id="hero-title">Payroll decisions, <br><em>checked before anyone gets paid.</em></h1>
         <p class="hero-sub">AIPCI reads the case in one of ten jurisdictions, matches the rule, cites the source, and stops at a named human. No approval, no pay change.</p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#workspace" data-tab-target="workflow">Run a case <span class="arrow" aria-hidden="true">&rarr;</span></a>
-          <button class="btn btn-ghost" type="button" data-guide-open>How to use</button>
+          <button class="btn btn-primary" type="button" data-page-target="workspace" data-route="check" data-tab-target="workflow">Check an anomaly <span class="arrow" aria-hidden="true">&rarr;</span></button>
+          <button class="btn btn-ghost" type="button" data-page-target="training">Enter the training ground</button>
         </div>
+        <button class="hero-chat-link" type="button" data-page-target="chat">Ask BB a question</button>
 
         <div class="hero-pipeline" aria-label="Agent pipeline">
-          <div class="pipeline-step"><span class="pipeline-num">01</span><span>6s Analyse</span></div>
-          <div class="pipeline-step"><span class="pipeline-num">02</span><span>5s Match</span></div>
-          <div class="pipeline-step"><span class="pipeline-num">03</span><span>3s Validate</span></div>
+          <div class="pipeline-step"><span class="pipeline-num">01</span><span>Analyse</span></div>
+          <div class="pipeline-step"><span class="pipeline-num">02</span><span>Match</span></div>
+          <div class="pipeline-step"><span class="pipeline-num">03</span><span>Validate</span></div>
           <div class="pipeline-step is-human"><span class="pipeline-num">04</span><span>Human gate</span></div>
         </div>
       </div>
 
-      <a class="scroll-cue" href="#how"><span>Scroll to explore</span><span class="line" aria-hidden="true"></span></a>
+      <button class="scroll-cue" type="button" data-page-target="how"><span>Explore</span><span class="line" aria-hidden="true"></span></button>
     </section>
 
     <section class="section intro" aria-label="The firm in brief">
@@ -105,14 +108,14 @@
         <div class="reveal">
           <p class="kicker">The firm</p>
           <h2 class="section-title">Compliance that reads like <em>evidence</em>, not a guess.</h2>
-          <p class="section-lede">Every case is broken into questions, matched to an illustrative rule in one of ten jurisdictions, and checked against four gates before a human sees it. The audit log records what happened, in order, with hashes.</p>
+          <p class="section-lede">Every case is broken into questions, matched to a sample rule in one of ten jurisdictions, and checked against four gates before a human sees it. The audit log records what happened, in order, with hashes.</p>
         </div>
         <div class="intro-aside reveal reveal-1">
           <p class="intro-note">&ldquo;The agent can draft. The agent can cite. It cannot release pay.&rdquo;</p>
           <div class="intro-stats">
             <div class="intro-stat"><b>3</b><span>specialist agents</span></div>
             <div class="intro-stat"><b>10</b><span>supported jurisdictions</span></div>
-            <div class="intro-stat"><b>14s</b><span>progressive agent run</span></div>
+            <div class="intro-stat"><b>4</b><span>gates before pay</span></div>
             <div class="intro-stat"><b>100%</b><span>human-approved pay changes</span></div>
           </div>
         </div>
@@ -120,7 +123,7 @@
       <div class="container stats-grid">
         <div class="stat reveal"><b>3</b><span>Agents in sequence</span></div>
         <div class="stat reveal reveal-1"><b>10</b><span>Supported jurisdictions</span></div>
-        <div class="stat reveal reveal-2"><b>14s</b><span>Progressive run and handover</span></div>
+        <div class="stat reveal reveal-2"><b>4</b><span>Gates and handovers</span></div>
         <div class="stat reveal"><b>0</b><span>Pay changes without approval</span></div>
       </div>
     </section>
@@ -147,7 +150,7 @@
         <div class="section-head reveal">
           <p class="kicker">What AIPCI is for</p>
           <h2 class="section-title" id="purpose-title">Make payroll compliance <em>explainable.</em></h2>
-          <p class="section-lede">AIPCI is a research prototype for one narrow job: turn a payroll anomaly into a precise compliance question, attach a cited rule, and stop before pay changes. It is built to show its work, not to replace the person who signs it off.</p>
+          <p class="section-lede">AIPCI is built for one narrow job: turn a payroll anomaly into a precise compliance question, attach a cited rule, and stop before pay changes. It is built to show its work, not to replace the person who signs it off.</p>
         </div>
 
         <div class="purpose-grid">
@@ -156,7 +159,7 @@
               <div class="flip-front">
                 <p class="purpose-label">In plain language</p>
                 <h3>It reads the case, shows its working, and asks a person before touching pay.</h3>
-                <p>You describe what changed in a pay run. AIPCI separates the issue into payroll questions, finds the illustrative rule that matches, writes a short determination with the citation, and checks the answer against four gates.</p>
+                <p>You describe what changed in a pay run. AIPCI separates the issue into payroll questions, finds the sample rule that matches, writes a short determination with the citation, and checks the answer against four gates.</p>
                 <p class="flip-hint">Hover or focus to see more</p>
               </div>
               <div class="flip-back">
@@ -197,7 +200,7 @@
               <div class="flip-front">
                 <p class="purpose-label">What it does not do</p>
                 <h3>It does not replace a payroll professional or a current legal source.</h3>
-                <p>The prototype is deliberately limited. It is a decision support and audit trail, not a payroll engine.</p>
+                <p>The system is deliberately limited. It is a decision support and audit trail, not a payroll engine.</p>
                 <p class="flip-hint">Hover or focus to see the limits</p>
               </div>
               <div class="flip-back">
@@ -223,7 +226,7 @@
         <div class="section-head center reveal">
           <p class="kicker">The team</p>
           <h2 class="section-title" id="agents-title">Three agents. <em>Three handoffs.</em></h2>
-          <p class="section-lede">They work in sequence for about 6, 5 and 3 seconds, and each one leaves a trace. The handoff is visible. When the answer is uncertain, they escalate instead of inventing a rule.</p>
+          <p class="section-lede">They work in sequence, and each one leaves a trace. The handoff is visible. When the answer is uncertain, they escalate instead of inventing a rule.</p>
         </div>
 
         <ol class="agent-grid">
@@ -232,7 +235,7 @@
               <div class="flip-front">
                 <span class="agent-num">01</span>
                 <h3>Issue Analyser <span>Intake</span></h3>
-                <p class="agent-timing"><b>6s</b> reads the case, then hands off to the Processor.</p>
+                <p class="agent-timing">Reads the case, then hands off to the Processor.</p>
                 <p>Breaks the anomaly into precise questions. It escalates when the jurisdiction or worker classification is missing.</p>
                 <p class="flip-hint">Hover or focus for details</p>
               </div>
@@ -252,7 +255,7 @@
               <div class="flip-front">
                 <span class="agent-num">02</span>
                 <h3>Processor <span>Matching</span></h3>
-                <p class="agent-timing"><b>5s</b> matches the jurisdiction, then hands off to the Validator.</p>
+                <p class="agent-timing">Matches the jurisdiction, then hands off to the Validator.</p>
                 <p>Finds the matching rule, cites it, and drafts a determination. If no rule matches, it says so and blocks the case.</p>
                 <p class="flip-hint">Hover or focus for details</p>
               </div>
@@ -272,7 +275,7 @@
               <div class="flip-front">
                 <span class="agent-num">03</span>
                 <h3>Validator <span>Gates</span></h3>
-                <p class="agent-timing"><b>3s</b> checks the answer, then hands off to the human gate.</p>
+                <p class="agent-timing">Checks the answer, then hands off to the human gate.</p>
                 <p>Checks schema, citations, confidence, and the human gate. It never approves a pay change itself.</p>
                 <p class="flip-hint">Hover or focus for details</p>
               </div>
@@ -287,10 +290,6 @@
               </div>
             </div>
           </li>
-              <li>Routes low confidence to review</li>
-              <li>Hands pay changes to a person</li>
-            </ul>
-          </li>
         </ol>
       </div>
     </section>
@@ -303,7 +302,7 @@
         <div class="section-head reveal">
           <p class="kicker">The workflow</p>
           <h2 class="section-title" id="how-title">From case to <em>human decision.</em></h2>
-          <p class="section-lede">The run is deliberately paced. The Analyser takes about 6 seconds, the Processor 5, and the Validator 3. Each handoff is visible. Then the final output lands in front of a person, with the reasoning and citations attached.</p>
+          <p class="section-lede">The run is deliberately paced so each handoff is visible. Then the final output lands in front of a person, with the reasoning and citations attached.</p>
         </div>
 
         <ol class="flow-grid">
@@ -315,7 +314,7 @@
           <li class="flow-step reveal reveal-1">
             <span class="flow-num">02</span>
             <h3>Agents run</h3>
-            <p>The Analyser, Processor, and Validator work in sequence for about 14 seconds. Each step is visible, each handoff is marked, and each step can stop the case.</p>
+            <p>The Analyser, Processor, and Validator work in sequence. Each step is visible, each handoff is marked, and each step can stop the case.</p>
           </li>
           <li class="flow-step reveal reveal-2">
             <span class="flow-num">03</span>
@@ -358,7 +357,7 @@
             <div class="workflow-lead workflow-lead-row">
               <div>
                 <h3>Investigate a payroll case</h3>
-                <p>Describe what changed. Three agents run for about 14 seconds, hand off visibly, then give you the final output and the human gate.</p>
+                <p>Describe what changed. Three agents run, hand off visibly, then give you the final output and the human gate.</p>
               </div>
               <button class="ghost small" type="button" data-guide-open>How to use this page</button>
             </div>
@@ -411,7 +410,7 @@
                   <span>This case changes pay or worker classification</span>
                 </label>
 
-                <button type="submit" class="primary" id="run-button">Run three agents (14s)</button>
+                <button type="submit" class="primary" id="run-button">Run three agents</button>
                 <p class="muted small">Offline by default. Ten jurisdictions. A human makes the final call.</p>
               </form>
 
@@ -424,7 +423,7 @@
                   <li data-step="analyser">
                     <span class="dot" aria-hidden="true"></span>
                     <div>
-                      <div class="step-head"><strong>Issue Analyser</strong><span class="step-time">6s</span></div>
+                      <div class="step-head"><strong>Issue Analyser</strong></div>
                       <p>Breaks the anomaly into precise questions.</p>
                       <span class="handoff-badge">Handed to Processor</span>
                     </div>
@@ -432,7 +431,7 @@
                   <li data-step="processor">
                     <span class="dot" aria-hidden="true"></span>
                     <div>
-                      <div class="step-head"><strong>Processor</strong><span class="step-time">5s</span></div>
+                      <div class="step-head"><strong>Processor</strong></div>
                       <p>Finds the rule and drafts a determination.</p>
                       <span class="handoff-badge">Handed to Validator</span>
                     </div>
@@ -440,7 +439,7 @@
                   <li data-step="validator">
                     <span class="dot" aria-hidden="true"></span>
                     <div>
-                      <div class="step-head"><strong>Validator</strong><span class="step-time">3s</span></div>
+                      <div class="step-head"><strong>Validator</strong></div>
                       <p>Checks the citation, confidence, and gates.</p>
                       <span class="handoff-badge">Handed to human gate</span>
                     </div>
@@ -448,7 +447,7 @@
                   <li data-step="gate">
                     <span class="dot" aria-hidden="true"></span>
                     <div>
-                      <div class="step-head"><strong>Human gate</strong><span class="step-time">Human</span></div>
+                      <div class="step-head"><strong>Human gate</strong></div>
                       <p>Hands the decision to a named reviewer.</p>
                       <span class="handoff-badge">Waiting for a named reviewer</span>
                     </div>
@@ -513,6 +512,16 @@
               </div>
             </div>
 
+            <div class="card training-ground-card">
+              <div class="card-head">
+                <h3>Training ground</h3>
+                <span class="badge">Six types</span>
+              </div>
+              <p class="muted">Flip a card, then choose the ordered path you would follow. Each path names the checks and the handover.</p>
+              <div id="training-types" class="training-types"></div>
+              <div id="training-path" class="training-path" aria-live="polite"></div>
+            </div>
+
             <div class="card">
               <h3>Lessons</h3>
               <div id="lessons" class="lessons"></div>
@@ -546,13 +555,61 @@
 
     </div>
 
+
+    <div class="page-view" data-page-view="chat" hidden>
+      <section class="section section-soft bb-section" id="chat" aria-labelledby="chat-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="kicker">Chat with BB</p>
+            <h2 class="section-title" id="chat-title">Two desks, <em>one grounded guide.</em></h2>
+            <p class="section-lede">The training side helps you practise the checks. The Dutch payroll desk answers process questions from official Belastingdienst pages and Nmbrs documentation. Every factual answer names its source and retrieval date.</p>
+          </div>
+
+          <div class="bb-layout">
+            <aside class="card bb-side reveal" aria-labelledby="bb-training-title">
+              <div class="bb-side-head">
+                <span class="bb-pill">Training side</span>
+                <h3 id="bb-training-title">Practise the check</h3>
+                <p class="muted small">Choose a training type. BB shows the ordered path before you ask about a real process.</p>
+              </div>
+              <div class="bb-training-grid" id="bb-training-grid"></div>
+              <div class="bb-train-output" id="bb-train-output" aria-live="polite">
+                <p class="muted small">Pick a training type to see its path.</p>
+              </div>
+              <button type="button" class="ghost small" id="bb-open-training">Open full training ground</button>
+            </aside>
+
+            <div class="card bb-main reveal reveal-1" aria-labelledby="bb-desk-title">
+              <div class="bb-main-head">
+                <div>
+                  <span class="bb-pill is-live">Dutch payroll desk</span>
+                  <h3 id="bb-desk-title">Ask about payroll processing</h3>
+                </div>
+                <span class="bb-source-chip" id="bb-source-status">Local registry</span>
+              </div>
+              <div class="bb-thread" id="bb-thread" aria-live="polite"></div>
+              <div class="bb-quick" id="bb-quick"></div>
+              <form id="bb-form" class="bb-form" novalidate>
+                <label for="bb-input">Your question</label>
+                <div class="bb-input-row">
+                  <textarea id="bb-input" rows="2" placeholder="e.g. How is wage tax withheld on Dutch payroll?"></textarea>
+                  <button type="submit" class="primary">Send</button>
+                </div>
+              </form>
+              <p class="bb-footnote muted small">No names, BSNs, IBANs, or payslips. BB refuses individual pay decisions and hands them to a named person. Sources: official Belastingdienst pages, Nmbrs documentation, Deel developer documentation, and Akai. Retrieval date: 9 Dec 2026. When the FastAPI server has an LLM key, BB answers live. On the static site, the local source registry answers.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <div class="page-view" data-page-view="sources" hidden>
     <section class="section section-soft" id="sources" aria-labelledby="sources-title">
       <div class="container">
         <div class="section-head reveal">
           <p class="kicker">Official sources</p>
           <h2 class="section-title" id="sources-title">Free references, <em>not guesses.</em></h2>
-          <p class="section-lede">AIPCI keeps a small registry of free, authoritative references. The Dutch payroll sources are Belastingdienst publications and government open data. Nmbrs and Deel links are documentation only: this prototype does not call their payroll APIs, submit a run, or scrape Google.</p>
+          <p class="section-lede">AIPCI keeps a small registry of free, authoritative references. The Dutch payroll sources are Belastingdienst publications and government open data. Nmbrs and Deel links are documentation only. This build does not call their payroll APIs, submit a run, or scrape Google.</p>
         </div>
 
         <div class="sources-grid">
@@ -635,12 +692,15 @@
           <a href="#how-to" data-guide-open>How to use</a>
           <a href="#workspace" data-tab-target="workflow">Workspace</a>
           <a href="#workspace" data-tab-target="training">Training</a>
+          <a href="#/adoption">Adoption dashboard</a>
+          <a href="#/about">About AIPCI</a>
         </div>
         <div class="footer-col">
           <h4>System</h4>
           <a href="#how">How it works</a>
           <a href="#agents">Agents</a>
           <a href="#sources">Sources</a>
+          <a href="#/bb">Chat with BB</a>
           <a href="#workspace" data-tab-target="workflow">Human gate</a>
           <a href="#workspace" data-tab-target="workflow">Audit log</a>
         </div>
@@ -651,7 +711,7 @@
         </div>
       </div>
       <div class="footer-legal">
-        <span>&copy; 2026 AIPCI &middot; Academic prototype &middot; Illustrative rules, human-approved pay decisions.</span>
+        <span>&copy; 2026 AIPCI &middot; Human-approved payroll decisions with a full audit trail.</span>
         <div class="footer-legal-actions">
           <button type="button" id="reset-demo" class="link-button">Reset demo data</button>
           <span class="footer-muted">Data stays in this browser.</span>
@@ -682,12 +742,12 @@
         <article class="guide-step">
           <span class="guide-num">02</span>
           <h3>Watch the handoffs</h3>
-          <p>The Issue Analyser runs for 6 seconds, the Processor for 5, and the Validator for 3. Each card shows when it hands the case to the next agent.</p>
+          <p>Each agent hands the case to the next one, and the interface shows the handoff as it happens.</p>
         </article>
         <article class="guide-step">
           <span class="guide-num">03</span>
           <h3>Read the final output</h3>
-          <p>The result shows the status, the determinations, the confidence, and the cited rules. Click a citation to read the illustrative rule behind it.</p>
+          <p>The result shows the status, the determinations, the confidence, and the cited rules. Click a citation to read the sample rule behind it.</p>
         </article>
         <article class="guide-step">
           <span class="guide-num">04</span>
@@ -708,7 +768,7 @@
 
       <div class="guide-note">
         <strong>What to expect</strong>
-        <p>The run is deliberately slow so the work is visible. The rules are illustrative samples for ten jurisdictions, not current legal advice. A qualified human remains responsible for every pay decision.</p>
+        <p>The run is deliberately slow so the work is visible. The rules are samples for ten jurisdictions and need verification against the current official source. A qualified human remains responsible for every pay decision.</p>
         <p><strong>Jurisdictions:</strong> Netherlands, Belgium, Germany, France, Ireland, Italy, Spain, Poland, Sweden, United Kingdom.</p>
       </div>
     </section>
@@ -716,6 +776,8 @@
 
   <script src="config.js" defer></script>
   <script src="engine.js" defer></script>
+  <script src="v3.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="bb.js" defer></script>
 </body>
 </html>

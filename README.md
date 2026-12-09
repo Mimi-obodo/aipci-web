@@ -1,16 +1,15 @@
 # AIPCI: AI Payroll Compliance Investigator
 
-A prototype web app for a final year thesis. It shows three payroll agents and a
-human gate working on synthetic payroll cases across ten jurisdictions, and it
-teaches the rules in a short training area. The agents run progressively for about
+A web app for a final year thesis. It shows three payroll agents and a human gate
+working on synthetic payroll cases across ten jurisdictions, and it teaches the
+rules in a short training area. The agents run progressively for about
 6, 5 and 3 seconds, with a visible handoff before the final output.
 
 The FastAPI app runs fully offline with no API key. When an Anthropic key is set,
 the agents call the Anthropic API and fall back to their offline behaviour if a
 call fails. The static build is offline by default.
 
-It is a research prototype with illustrative rules, not tax advice. A qualified
-human makes every pay decision. It does not calculate final pay, submit a live
+It uses sample rules, not tax advice. A qualified human makes every pay decision. It does not calculate final pay, submit a live
 payroll run, or replace a current legal source.
 
 ## Live GitHub Pages version
@@ -68,8 +67,10 @@ calling live payroll systems. The source registry includes:
 
 The current connection policy is read and draft only. There is no live payroll
 submission, no Google scraping, and no credential stored in the repository. Nmbrs
-and Deel are not connected in this build. A future connector must use environment
-variables or a secret manager, not committed files.
+is not connected for payroll writes. Chat with BB reads the official Deel API
+changelog and developer documentation, and uses the Akai page as a read-only
+source. A future payroll connector must use environment variables or a secret
+manager, not committed files.
 
 ## What it does
 
@@ -134,12 +135,36 @@ The app loads `.env` at startup. You can also set the variables in your shell.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | blank | Enables the Anthropic API when set. Blank means offline. |
+| `ANTHROPIC_API_KEY` | blank | Enables the Anthropic API for the agents and Chat with BB when set. Blank means offline. |
 | `AIPCI_MODEL` | `claude-3-5-sonnet-latest` | Model name passed to the API. |
 | `AIPCI_OFFLINE` | `0` | Set to `1` to force the deterministic mocks. |
 | `AIPCI_CONFIDENCE_THRESHOLD` | `0.7` | Validator threshold. Below this, a case goes to a human. |
 | `AIPCI_DB` | `aipci.db` | SQLite database path. |
 | `AIPCI_RULES_PATH` | `rules/nl_rules_v1.json` | Rule store path. |
+| `BB_LLM_API_URL` | blank | Optional OpenAI-style chat endpoint for Chat with BB. |
+| `BB_LLM_API_KEY` | blank | Optional key for `BB_LLM_API_URL`. |
+| `BB_LLM_MODEL` | `gpt-4o-mini` | Model name for `BB_LLM_API_URL`. |
+| `AKAI_API_URL` | blank | Optional Akai API endpoint for Chat with BB. |
+| `AKAI_API_KEY` | blank | Optional Akai API key. Leave blank to use the public Akai page as a source. |
+
+## Chat with BB
+
+The Chat with BB page has two desks:
+
+- **Training side:** six flip cards, each with an ordered path and a "Show me a path" action.
+- **Dutch payroll desk:** a short-answer chat that cites Belastingdienst, Nmbrs, UWV, Deel and Akai sources with a retrieval date.
+
+The FastAPI backend exposes `POST /api/bb/chat`. With `ANTHROPIC_API_KEY` set it
+answers through the live language model. `ANTHROPIC_API_KEY` is used first. If you
+use another provider, set `BB_LLM_API_URL`, `BB_LLM_API_KEY`, and `BB_LLM_MODEL` to
+an OpenAI-style chat endpoint. When the question mentions Deel or Akai,
+it also fetches the official Deel changelog and developer documentation, plus the
+public Akai page, and passes that context to the model. The static GitHub Pages
+build cannot run Python, so it falls back to the local source registry in
+`docs/bb.js`.
+
+BB refuses individual pay decisions and personal identifiers. It never submits a
+payroll run and it does not store names, BSNs, IBANs, emails, or phone numbers.
 
 ## Tests
 
@@ -168,13 +193,14 @@ The tests cover the required behaviour:
 | POST | `/api/gate/{action_id}/reject` | Reject a pending gate action. |
 | GET | `/api/log/verify` | Verify the audit hash chain. |
 | GET | `/api/log/entries` | List log entries, optionally by `case_id`. |
-| GET | `/api/rules` | Read the illustrative rule store. |
+| GET | `/api/rules` | Read the sample rule store. |
 | GET | `/api/health` | Health, offline mode and rule version. |
 | GET | `/api/training/lessons` | List lessons and completion. |
 | POST | `/api/training/lessons/{id}/complete` | Mark a lesson complete. |
 | GET | `/api/training/next-case` | Get the next practice case. |
 | POST | `/api/training/answer` | Score a practice answer. |
 | GET | `/api/training/progress` | Read training progress. |
+| POST | `/api/bb/chat` | Ask BB a payroll, Deel, Akai, or training question. |
 
 ## Project layout
 
@@ -186,6 +212,7 @@ aipci-web/
     db.py
     audit_log.py
     llm.py
+    bb.py
     gate.py
     rules.py
     agents/
@@ -196,10 +223,12 @@ aipci-web/
   frontend/
     index.html
     app.js
+    bb.js
     styles.css
   docs/                  # GitHub Pages build (static)
     index.html
     app.js
+    bb.js
     engine.js
     config.js
     styles.css
@@ -242,15 +271,42 @@ aipci-web/
 - **Append-only audit log.** Rows are inserted, never updated. Each row stores the
   hash of the previous row, so a changed row breaks the chain and `Verify log`
   reports it.
-- **Decimal money is out of scope.** This prototype does not calculate a final
+- **Decimal money is out of scope.** This build does not calculate a final
   pay figure. The rules are illustrations with placeholders.
 - **Human authority is unconditional.** No approval happens without a named human.
+
+## v3 training and adoption routes
+
+The browser build now exposes these hash routes:
+
+- `#/` hero landing page
+- `#/check` anomaly workspace and three-agent handoff
+- `#/training` six training types and saved synthetic choice
+- `#/training/akai` ten-step guided module with non-skippable checks
+- `#/training/rubric` 1 to 10 rubric and five KPI definitions
+- `#/bb` Chat with BB
+- `#/adoption` synthetic radar dashboard for Mimi
+- `#/about` pacing, connection, and data-handling notes
+
+The v3 API slice exposes `/api/v3/scenarios`, `/api/v3/training/rubric`, and
+`/api/v3/adoption`. These payloads are synthetic and read-only. The frontend stores
+only pseudonymous training choices and progress in browser storage. No live payroll
+system is connected, and Nmbrs remains deliberately disabled.
+
+`AIPCI_STAGE_SECONDS` controls the backend's presentation pacing from 0 to 10,
+defaulting to 6.5 seconds. The static build remains a demonstration surface and
+cannot provide authoritative authentication or review authorization.
+
+The enabled and disabled connection decisions are recorded in the About page and
+the source registry. Deel wiki access is disabled until an approved connector is
+confirmed. Public Dutch sources are read-only and dated. No credentials are stored
+in the repository.
 
 ## Acceptance checklist
 
 - [x] The app runs with no API key.
-- [x] The Workflow tab runs a case through all three agents in about 14 seconds.
-- [x] Agent one runs for 6 seconds, agent two for 5, and agent three for 3.
+- [x] The Check page runs a case through all three agents with configurable 6.5-second presentation stages.
+- [x] `AIPCI_STAGE_SECONDS` supports 0 to 10 seconds per stage, with 0 available for tests.
 - [x] A case stops at the human gate.
 - [x] Nothing changes pay without explicit human approval.
 - [x] The log verifies, and a changed row is detected.

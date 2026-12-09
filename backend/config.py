@@ -7,6 +7,7 @@ from typing import Mapping, Optional
 
 DEFAULT_CONFIDENCE_THRESHOLD = 0.7
 DEFAULT_MODEL = "claude-3-5-sonnet-latest"
+DEFAULT_STAGE_SECONDS = 6.5
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 _DEFAULT_RULES_PATH = _PROJECT_ROOT / "rules" / "nl_rules_v1.json"
@@ -23,6 +24,7 @@ class Settings:
     rules_path: str
     persona_path: str
     offline: bool
+    stage_seconds: float = DEFAULT_STAGE_SECONDS
 
 
 def _as_bool(raw: Optional[str], default: bool = False) -> bool:
@@ -40,6 +42,18 @@ def _as_threshold(raw: Optional[str]) -> float:
         raise ValueError("AIPCI_CONFIDENCE_THRESHOLD must be a number") from exc
     if not 0.0 <= value <= 1.0:
         raise ValueError("AIPCI_CONFIDENCE_THRESHOLD must be between 0 and 1")
+    return value
+
+
+def _as_stage_seconds(raw: Optional[str]) -> float:
+    if raw is None or str(raw).strip() == "":
+        return DEFAULT_STAGE_SECONDS
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise ValueError("AIPCI_STAGE_SECONDS must be a number") from exc
+    if not 0.0 <= value <= 10.0:
+        raise ValueError("AIPCI_STAGE_SECONDS must be between 0 and 10")
     return value
 
 
@@ -65,4 +79,5 @@ def load_settings(environ: Optional[Mapping[str, str]] = None) -> Settings:
         rules_path=(env.get("AIPCI_RULES_PATH") or "").strip() or str(_DEFAULT_RULES_PATH),
         persona_path=str(_PERSONA_PATH),
         offline=offline,
+        stage_seconds=_as_stage_seconds(env.get("AIPCI_STAGE_SECONDS")),
     )

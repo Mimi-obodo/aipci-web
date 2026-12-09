@@ -1,0 +1,2 @@
+{"trainee_id":"TR-0042","synthetic":true,"session_id":"demo","role":"user","message":"Explain the verification step."}
+{"trainee_id":"TR-0042","synthetic":true,"session_id":"demo","role":"bb","message":"Check the cited rule, source date, exact claim, and anything that still needs a person.","sources":[{"url":"https://www.belastingdienst.nl/","retrieved":"2026-12-09"}]}

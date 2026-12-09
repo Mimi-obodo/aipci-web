@@ -1,0 +1,8 @@
+{
+  "trainee_id": "TR-0042",
+  "synthetic": true,
+  "role": "payroll analyst",
+  "time_available": "90 minutes",
+  "preferred_style": "doing",
+  "order": ["chat", "examples", "peer-demos", "live-session", "formal-path", "prompt-channel"]
+}

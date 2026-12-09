@@ -1,0 +1,5 @@
+{"trainee_id":"TR-0042","synthetic":true,"task":"final-assessment","criterion":"Understanding","score":7,"evidence":"Named all three handoffs and their outputs.","source":"https://www.belastingdienst.nl/","retrieved":"2026-12-09"}
+{"trainee_id":"TR-0042","synthetic":true,"task":"final-assessment","criterion":"Accuracy","score":7,"evidence":"Completed every required synthetic field.","source":"https://developer.deel.com/","retrieved":"2026-12-09"}
+{"trainee_id":"TR-0042","synthetic":true,"task":"final-assessment","criterion":"Verification","score":8,"evidence":"Checked two rules and the source dates.","source":"https://www.belastingdienst.nl/","retrieved":"2026-12-09"}
+{"trainee_id":"TR-0042","synthetic":true,"task":"final-assessment","criterion":"Judgement","score":7,"evidence":"Escalated the missing-jurisdiction case.","source":"https://www.uwv.nl/","retrieved":"2026-12-09"}
+{"trainee_id":"TR-0042","synthetic":true,"task":"final-assessment","criterion":"Communication","score":8,"evidence":"Wrote a clear pseudonymous handover note.","source":"https://developer.deel.com/","retrieved":"2026-12-09"}

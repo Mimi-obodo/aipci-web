@@ -22,10 +22,11 @@ const RUN_STATE = {
   blocked_no_rule: ["Blocked", "is-bad"],
 };
 
+const STAGE_SECONDS = Number((window.AIPCI_CONFIG && window.AIPCI_CONFIG.stageSeconds) || 6.5);
 const RUN_STAGES = [
-  { ms: 6000, status: "Issue Analyser is reading the case" },
-  { ms: 5000, status: "Processor is matching the rule" },
-  { ms: 3000, status: "Validator is checking citations" },
+  { ms: STAGE_SECONDS * 1000, status: "Issue Analyser is reading the case" },
+  { ms: STAGE_SECONDS * 1000, status: "Processor is matching the rule" },
+  { ms: STAGE_SECONDS * 1000, status: "Validator is checking citations" },
 ];
 
 const GATE_HANDOVER_MS = 500;
@@ -261,12 +262,15 @@ function initChrome() {
     });
   }
 
-  const pageViews = Array.from(document.querySelectorAll("[data-page-view]"));
+  const pageViews = () => Array.from(document.querySelectorAll("[data-page-view]"));
+  const routeAliases = { check: "workspace", bb: "chat" };
   function showPage(name, options) {
     const opts = options || {};
-    if (!pageViews.length) return;
-    const target = pageViews.some((v) => v.dataset.pageView === name) ? name : "home";
-    pageViews.forEach((view) => { view.hidden = view.dataset.pageView !== target; });
+    const views = pageViews();
+    if (!views.length) return;
+    const targetName = routeAliases[name] || name;
+    const target = views.some((v) => v.dataset.pageView === targetName) ? targetName : "home";
+    views.forEach((view) => { view.hidden = view.dataset.pageView !== target; });
     document.querySelectorAll("[data-page-target]").forEach((btn) => {
       const active = btn.dataset.pageTarget === target;
       btn.classList.toggle("is-active", active);
@@ -274,22 +278,27 @@ function initChrome() {
     });
     if (opts.tab) switchTab(opts.tab);
     if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    try { history.replaceState(null, "", "#" + target + (opts.tab ? "/" + opts.tab : "")); } catch (e) {}
+    const route = opts.route || (target === "chat" ? "bb" : target);
+    try { history.replaceState(null, "", "#/" + route + (opts.tab ? "/" + opts.tab : "")); } catch (e) {}
   }
   document.querySelectorAll("[data-page-target]").forEach((btn) => {
     btn.addEventListener("click", (event) => {
       event.preventDefault();
-      showPage(btn.dataset.pageTarget || "home", { tab: btn.dataset.tabTarget });
+      showPage(btn.dataset.pageTarget || "home", { tab: btn.dataset.tabTarget, route: btn.dataset.route });
     });
   });
-  const hashToPage = { purpose:"purpose", how:"how", agents:"agents", sources:"sources", workspace:"workspace", top:"home", home:"home" };
+  const hashToPage = { purpose:"purpose", how:"how", agents:"agents", sources:"sources", workspace:"workspace", check:"check", training:"training", akai:"akai", rubric:"rubric", chat:"chat", bb:"bb", adoption:"adoption", about:"about", top:"home", home:"home", "training/akai":"akai", "training/rubric":"rubric" };
   function handleHash() {
-    const raw = (location.hash || "#home").replace(/^#/, "");
+    const raw = (location.hash || "#/home").replace(/^#\/?/, "");
+    const route = raw;
     const [page, tab] = raw.split("/");
-    if (hashToPage[page]) showPage(hashToPage[page], { tab, scroll: false });
+    if (hashToPage[route]) showPage(hashToPage[route], { scroll: false, route: route });
+    else if (hashToPage[page]) showPage(hashToPage[page], { tab, scroll: false, route: route });
     else showPage("home", { scroll: false });
   }
   window.addEventListener("hashchange", handleHash);
+  handleHash();
+  window.setTimeout(handleHash, 0);
   document.querySelectorAll("[data-tab-target]:not([data-page-target])").forEach((link) => {
     link.addEventListener("click", (event) => {
       const tab = link.dataset.tabTarget;
@@ -821,7 +830,7 @@ function wireWorkspace() {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
 
-  document.querySelectorAll("[data-tab-target]").forEach((link) => {
+  document.querySelectorAll("[data-tab-target]:not([data-page-target])").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       const target = link.dataset.tabTarget;
@@ -831,7 +840,7 @@ function wireWorkspace() {
         workspace.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       }
       try {
-        history.replaceState(null, "", "#workspace");
+        history.replaceState(null, "", "#/workspace");
       } catch (error) {
         /* history can be unavailable */
       }
@@ -902,7 +911,7 @@ function wireWorkspace() {
         if (button) {
           button.disabled = false;
           button.classList.remove("is-loading");
-          button.textContent = originalLabel || "Run three agents (14s)";
+          button.textContent = originalLabel || "Run three agents";
         }
       }
     });
