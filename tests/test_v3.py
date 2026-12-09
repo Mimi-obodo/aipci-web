@@ -5,7 +5,7 @@ from backend.v3 import calculate_adoption, calculate_training
 
 
 def test_stage_seconds_defaults_and_is_bounded():
-    assert load_settings({}).stage_seconds == 6.5
+    assert load_settings({}).stage_seconds == 5.0
     assert load_settings({"AIPCI_STAGE_SECONDS": "0"}).stage_seconds == 0.0
     assert load_settings({"AIPCI_STAGE_SECONDS": "10"}).stage_seconds == 10.0
 
@@ -43,4 +43,4 @@ def test_v3_routes_are_synthetic_and_offline(client):
     adoption = client.get("/api/v3/adoption").json()
     assert adoption["kpis"]["offline"] is True
     assert adoption["kpis"]["live_payroll_connection"] is False
-    assert adoption["kpis"]["estimated_stage_seconds"] == 6.5
+    assert adoption["kpis"]["estimated_stage_seconds"] == 5.0

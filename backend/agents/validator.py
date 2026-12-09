@@ -151,6 +151,7 @@ class Validator:
 
         return {
             "agent": "Validator",
+            "input_from": "Processor.determinations",
             "threshold": self.threshold,
             "confidence": round(min_confidence, 4),
             "pay_affecting": pay_affecting,

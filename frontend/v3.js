@@ -52,7 +52,7 @@
   }
   function frame(kicker, title, lead, content) {
     return '<section class="section v3-section" aria-labelledby="v3-' + kicker.toLowerCase().replace(/\W+/g, "-") + '">' +
-      '<div class="container"><p class="kicker">' + esc(kicker) + '</p><h2 class="section-title" id="v3-' + kicker.toLowerCase().replace(/\W+/g, "-") + '">' + title + '</h2><p class="section-lede">' + esc(lead) + '</p>' + content + '<div class="v3-back"><button type="button" class="ghost" data-page-target="home">Back to AIPCI</button><span>Synthetic test data. Prototype. Not tax advice. A person makes every pay decision.</span></div></div></section>';
+      '<div class="container"><p class="kicker">' + esc(kicker) + '</p><h2 class="section-title" id="v3-' + kicker.toLowerCase().replace(/\W+/g, "-") + '">' + title + '</h2><p class="section-lede">' + esc(lead) + '</p>' + content + '<div class="v3-back"><button type="button" class="ghost" data-page-target="home">Back to AIPCI</button></div></div></section>';
   }
   function trainingPage() {
     var cards = TYPES.map(function (item, index) {
@@ -86,12 +86,6 @@
     addView("rubric", rubricPage());
     addView("adoption", adoptionPage());
     addView("about", aboutPage());
-    ["workspace", "chat"].forEach(function (name) {
-      var section = document.querySelector('[data-page-view="' + name + '"] section');
-      if (section && !section.querySelector(".v3-page-banner")) {
-        var banner = document.createElement("div"); banner.className = "v3-page-banner"; banner.textContent = "Synthetic test data. Prototype. Not tax advice. A person makes every pay decision."; section.insertBefore(banner, section.firstChild);
-      }
-    });
     document.addEventListener("click", function (event) {
       var choice = event.target.closest("[data-training-choice]");
       if (choice) {

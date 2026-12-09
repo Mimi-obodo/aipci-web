@@ -7,7 +7,7 @@ from typing import Mapping, Optional
 
 DEFAULT_CONFIDENCE_THRESHOLD = 0.7
 DEFAULT_MODEL = "claude-3-5-sonnet-latest"
-DEFAULT_STAGE_SECONDS = 6.5
+DEFAULT_STAGE_SECONDS = 5.0
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 _DEFAULT_RULES_PATH = _PROJECT_ROOT / "rules" / "nl_rules_v1.json"

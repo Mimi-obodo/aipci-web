@@ -83,7 +83,7 @@
 
       <div class="hero-content">
         <p class="hero-kicker">Three agents <span class="dot-sep" aria-hidden="true"></span> Four gates <span class="dot-sep" aria-hidden="true"></span> One human decision</p>
-        <h1 class="hero-title" id="hero-title">Payroll decisions, <br><em>checked before anyone gets paid.</em></h1>
+        <h1 class="hero-title" id="hero-title">Payroll decisions <br><em>checked before anyone gets paid.</em></h1>
         <p class="hero-sub">AIPCI reads the case in one of ten jurisdictions, matches the rule, cites the source, and stops at a named human. No approval, no pay change.</p>
 
         <div class="hero-actions">
@@ -235,8 +235,6 @@
               <div class="flip-front">
                 <span class="agent-num">01</span>
                 <h3>Issue Analyser <span>Intake</span></h3>
-                <p class="agent-timing">Reads the case, then hands off to the Processor.</p>
-                <p>Breaks the anomaly into precise questions. It escalates when the jurisdiction or worker classification is missing.</p>
                 <p class="flip-hint">Hover or focus for details</p>
               </div>
               <div class="flip-back">
@@ -255,8 +253,6 @@
               <div class="flip-front">
                 <span class="agent-num">02</span>
                 <h3>Processor <span>Matching</span></h3>
-                <p class="agent-timing">Matches the jurisdiction, then hands off to the Validator.</p>
-                <p>Finds the matching rule, cites it, and drafts a determination. If no rule matches, it says so and blocks the case.</p>
                 <p class="flip-hint">Hover or focus for details</p>
               </div>
               <div class="flip-back">
@@ -275,8 +271,6 @@
               <div class="flip-front">
                 <span class="agent-num">03</span>
                 <h3>Validator <span>Gates</span></h3>
-                <p class="agent-timing">Checks the answer, then hands off to the human gate.</p>
-                <p>Checks schema, citations, confidence, and the human gate. It never approves a pay change itself.</p>
                 <p class="flip-hint">Hover or focus for details</p>
               </div>
               <div class="flip-back">
@@ -364,7 +358,8 @@
 
             <div class="workflow-top">
               <form id="case-form" class="card" novalidate>
-                <h3>Case details</h3>
+                <h3>Send a case to the agents</h3>
+                <p class="muted">Choose the entity and period, type what happened, then send it through the handoff pipeline.</p>
 
                 <label for="example">Example case</label>
                 <select id="example">
@@ -374,8 +369,37 @@
                   <option value="norule">Unsupported topic (no rule found)</option>
                 </select>
 
-                <label for="anomaly">Anomaly description</label>
-                <textarea id="anomaly" rows="4" required>Gross pay changed for one employee after a mid-month contract change. Net pay rose more than expected.</textarea>
+                <div class="form-row period-row">
+                  <div>
+                    <label for="entity">Entity</label>
+                    <select id="entity">
+                      <option value="AIPCI Netherlands BV" selected>AIPCI Netherlands BV</option>
+                      <option value="AIPCI Belgium SRL">AIPCI Belgium SRL</option>
+                      <option value="AIPCI Germany GmbH">AIPCI Germany GmbH</option>
+                      <option value="Synthetic shared services">Synthetic shared services</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="period-year">Year</label>
+                    <select id="period-year">
+                      <option value="2026" selected>2026</option>
+                      <option value="2025">2025</option>
+                      <option value="2027">2027</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="period-month">Month</label>
+                    <select id="period-month">
+                      <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                      <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                      <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                      <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label for="anomaly">Case message</label>
+                <textarea id="anomaly" rows="5" required placeholder="Type what happened in this payroll period...">Gross pay changed for one employee after a mid-month contract change. Net pay rose more than expected.</textarea>
 
                 <div class="form-row">
                   <div>
@@ -410,7 +434,7 @@
                   <span>This case changes pay or worker classification</span>
                 </label>
 
-                <button type="submit" class="primary" id="run-button">Run three agents</button>
+                <button type="submit" class="primary" id="run-button">Send to agents</button>
                 <p class="muted small">Offline by default. Ten jurisdictions. A human makes the final call.</p>
               </form>
 
@@ -424,7 +448,7 @@
                     <span class="dot" aria-hidden="true"></span>
                     <div>
                       <div class="step-head"><strong>Issue Analyser</strong></div>
-                      <p>Breaks the anomaly into precise questions.</p>
+                      <div id="stage-output-analyser" class="stage-output" aria-live="polite"><span class="muted small">Waiting for the case message.</span></div>
                       <span class="handoff-badge">Handed to Processor</span>
                     </div>
                   </li>
@@ -432,7 +456,7 @@
                     <span class="dot" aria-hidden="true"></span>
                     <div>
                       <div class="step-head"><strong>Processor</strong></div>
-                      <p>Finds the rule and drafts a determination.</p>
+                      <div id="stage-output-processor" class="stage-output" aria-live="polite"><span class="muted small">Waiting for the Analyser handoff.</span></div>
                       <span class="handoff-badge">Handed to Validator</span>
                     </div>
                   </li>
@@ -440,7 +464,7 @@
                     <span class="dot" aria-hidden="true"></span>
                     <div>
                       <div class="step-head"><strong>Validator</strong></div>
-                      <p>Checks the citation, confidence, and gates.</p>
+                      <div id="stage-output-validator" class="stage-output" aria-live="polite"><span class="muted small">Waiting for the Processor handoff.</span></div>
                       <span class="handoff-badge">Handed to human gate</span>
                     </div>
                   </li>
@@ -448,7 +472,7 @@
                     <span class="dot" aria-hidden="true"></span>
                     <div>
                       <div class="step-head"><strong>Human gate</strong></div>
-                      <p>Hands the decision to a named reviewer.</p>
+                      <div id="stage-output-gate" class="stage-output" aria-live="polite"><span class="muted small">Waiting for Validator reasoning.</span></div>
                       <span class="handoff-badge">Waiting for a named reviewer</span>
                     </div>
                   </li>
@@ -596,7 +620,7 @@
                   <button type="submit" class="primary">Send</button>
                 </div>
               </form>
-              <p class="bb-footnote muted small">No names, BSNs, IBANs, or payslips. BB refuses individual pay decisions and hands them to a named person. Sources: official Belastingdienst pages, Nmbrs documentation, Deel developer documentation, and Akai. Retrieval date: 9 Dec 2026. When the FastAPI server has an LLM key, BB answers live. On the static site, the local source registry answers.</p>
+              <p class="bb-footnote muted small">No names, BSNs, IBANs, or payslips. BB refuses individual pay decisions and hands them to a named person. Sources: official Belastingdienst pages, Nmbrs guidance, Deel Global Payroll guidance, and Akai. Retrieval date: 9 Dec 2026. When the FastAPI server has an LLM key, BB answers live. On the static site, the local source registry answers.</p>
             </div>
           </div>
         </div>
@@ -609,7 +633,7 @@
         <div class="section-head reveal">
           <p class="kicker">Official sources</p>
           <h2 class="section-title" id="sources-title">Free references, <em>not guesses.</em></h2>
-          <p class="section-lede">AIPCI keeps a small registry of free, authoritative references. The Dutch payroll sources are Belastingdienst publications and government open data. Nmbrs and Deel links are documentation only. This build does not call their payroll APIs, submit a run, or scrape Google.</p>
+          <p class="section-lede">AIPCI keeps a small registry of authoritative references. The Dutch payroll sources are Belastingdienst publications and government open data. Nmbrs and Deel are background guidance only. This build does not connect to payroll systems or submit a run.</p>
         </div>
 
         <div class="sources-grid">
@@ -640,7 +664,7 @@
           <article class="source-card flip-card reveal reveal-1" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Open government data</span>
             <h3>data.overheid.nl</h3>
-            <p>The Dutch government open data portal. Free to search, with no API key for public data sets.</p>
+            <p>The Dutch government open data portal. Free to search public data sets.</p>
             <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://data.overheid.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
           <article class="source-card flip-card reveal reveal-2" tabindex="0"><div class="flip-inner"><div class="flip-front">
@@ -651,21 +675,17 @@
 
           <article class="source-card flip-card reveal" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Integration reference</span>
-            <h3>Nmbrs REST API documentation</h3>
-            <p>OAuth 2.0 documentation for a future read-only payroll connector. Not connected in this build.</p>
-            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://developer.payroll.nmbrs.com/docs" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
+            <h3>Nmbrs payroll platform guidance</h3>
+            <p>General platform guidance for a future read-only connection. Not connected in this build.</p>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>AIPCI keeps this as background guidance only. It does not connect to a live payroll system.</p><p><a href="https://www.nmbrs.com/" target="_blank" rel="noreferrer">Open overview <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
           <article class="source-card flip-card reveal reveal-1" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Integration reference</span>
-            <h3>Deel API documentation</h3>
-            <p>Authentication and Global Payroll API references for a future read-only connector. Not connected in this build.</p>
-            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://developer.deel.com/api/authentication" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
+            <h3>Deel Global Payroll guidance</h3>
+            <p>Approved background guidance used by BB when a question asks about Deel. Not a live connection.</p>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>BB can draw from the approved guidance when prompted. The technical source link is kept out of the public site.</p><p><a href="https://www.deel.com/" target="_blank" rel="noreferrer">Open Deel overview <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
         </div>
 
-        <div class="sources-note reveal">
-          <strong>Connection policy</strong>
-          <p>Official sources only. Free to access. Read and draft only. No live payroll submission, no Google scraping, and no credentials stored in the repository.</p>
-        </div>
       </div>
     </section>
 
@@ -777,6 +797,7 @@
   <script src="config.js" defer></script>
   <script src="engine.js" defer></script>
   <script src="v3.js" defer></script>
+  <script src="courses.js" defer></script>
   <script src="app.js" defer></script>
   <script src="bb.js" defer></script>
 </body>

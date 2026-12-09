@@ -36,18 +36,20 @@
       retrieved: RETRIEVAL_DATE,
     },
     nmbrs: {
-      title: "Nmbrs REST API documentation",
+      title: "Nmbrs payroll platform guidance",
       url: "https://developer.payroll.nmbrs.com/docs",
       retrieved: RETRIEVAL_DATE,
     },
     deel_docs: {
-      title: "Deel developer documentation",
-      url: "https://developer.deel.com/",
+      title: "Deel Global Payroll guidance",
+      url: "",
+      public: false,
       retrieved: RETRIEVAL_DATE,
     },
     deel_changelog: {
-      title: "Deel API changelog",
-      url: "https://developer.deel.com/api/changelog",
+      title: "Deel Global Payroll guidance",
+      url: "",
+      public: false,
       retrieved: RETRIEVAL_DATE,
     },
     akai: {
@@ -134,6 +136,38 @@
 
   var KB = [
     {
+      id: "greeting",
+      keys: ["hello", "hey", "what can you do", "help me"],
+      answer:
+        "Hi. I can explain Dutch payroll processes, teach a short safety check, answer source questions, or help you practise the Akai path. What would you like to explore?",
+      sources: [],
+      handover: false,
+    },
+    {
+      id: "teach",
+      keys: ["teach me", "lesson", "explain the check", "quiz me"],
+      answer:
+        "Let us practise one safe habit. Start with the jurisdiction, worker classification, pay impact, and dated source. If one is missing, stop and escalate instead of guessing.",
+      sources: ["rates", "uwv"],
+      handover: true,
+    },
+    {
+      id: "sickness",
+      keys: ["sickness allowance", "sick leave", "sickness", "illness"],
+      answer:
+        "For sickness questions, start with the employer guidance from UWV and verify the worker situation and period. BB can explain the process, but a person must decide any individual benefit or pay outcome.",
+      sources: ["uwv"],
+      handover: true,
+    },
+    {
+      id: "maternity",
+      keys: ["maternity leave", "maternity", "parental leave"],
+      answer:
+        "For maternity or parental leave, check the current UWV guidance and the employer process for the relevant period. BB explains the public process only and does not decide an individual's benefit or pay.",
+      sources: ["uwv"],
+      handover: true,
+    },
+    {
       id: "tools",
       keys: [
         "what tool",
@@ -154,7 +188,7 @@
       id: "deel",
       keys: ["deel", "changelog", "latest update", "new engine", "engine"],
       answer:
-        "Deel publishes API changes in its official changelog. When the FastAPI backend is running, BB fetches the Deel changelog and developer documentation live and can summarise the latest update, including new engine changes. On the static site, BB can still point you to the official changelog. AIPCI does not hold Deel credentials or submit payroll.",
+        "Deel publishes product updates in its official Global Payroll changelog. When the FastAPI backend is running, BB can read the approved guidance and summarise the latest update. On the static site, BB uses the local source summary. AIPCI does not hold Deel credentials or submit payroll.",
       sources: ["deel_changelog", "deel_docs", "akai"],
       handover: false,
     },
@@ -162,7 +196,7 @@
       id: "akai",
       keys: ["akai"],
       answer:
-        "Akai is a Deel company that builds agentic workflows for business operations, including HR and payroll. It can connect to systems such as Deel and is designed for reviewable, human-approved runs. AIPCI uses Akai as a read-only source and an optional API connection, not as a payroll write path.",
+        "Akai is a Deel company that builds agentic workflows for business operations, including HR and payroll. It is designed for reviewable, human-approved runs. AIPCI uses Akai as a read-only source and does not use it as a payroll write path.",
       sources: ["akai", "deel_docs"],
       handover: false,
     },
@@ -210,7 +244,7 @@
       id: "nmbrs",
       keys: ["nmbrs", "api", "payroll run", "connector", "oauth"],
       answer:
-        "Nmbrs publishes a REST API with OAuth 2.0. This build does not hold Nmbrs credentials, does not call the payroll API, and does not submit a run. It uses the documentation as a read-only reference for a future read-only connector.",
+        "Nmbrs publishes payroll platform guidance. This build does not hold Nmbrs credentials, does not connect to a payroll system, and does not submit a run. It uses the guidance as a read-only reference.",
       sources: ["nmbrs"],
       handover: true,
     },
@@ -218,7 +252,7 @@
       id: "sources",
       keys: ["source", "citation", "reference", "where did"],
       answer:
-        "BB answers from official Belastingdienst pages, Belastingdienst open data, UWV guidance, Nmbrs API documentation, Deel developer documentation, and Akai. Every factual answer lists the source and the retrieval date. If no source matches, BB refuses and offers a handover.",
+        "BB answers from official Belastingdienst pages, Belastingdienst open data, UWV guidance, Deel Global Payroll guidance, and Akai. Every factual answer lists the source and the retrieval date. If no source matches, BB refuses and offers a handover.",
       sources: ["rates", "table1", "spec", "open", "data", "uwv", "nmbrs", "deel_docs", "deel_changelog", "akai"],
       handover: false,
     },
@@ -271,7 +305,7 @@
         return typeof item === "string" ? SOURCES[item] : item;
       })
       .filter(function (item) {
-        return item && item.title && item.url;
+        return item && item.title && (item.url || item.public === false);
       });
   }
 
@@ -285,23 +319,50 @@
     if (HISTORY.length > 8) HISTORY.shift();
   }
 
+  function cleanReply(text) {
+    return String(text || "")
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/!?\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/^\s*[-*+]\s+/gm, "")
+      .replace(/^\s*>\s?/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function followUpText() {
+    return "What would you like to do next? I can explain the source, teach a short check, or hand this to a person.";
+  }
+
   function addMessage(role, text, sourceKeys, options) {
     var thread = document.querySelector("#bb-thread");
     if (!thread) return;
     var opts = options || {};
     var msg = el("div", "bb-msg " + (role === "user" ? "is-user" : "is-bb"));
-    msg.appendChild(el("p", null, text));
+    var displayText = cleanReply(text);
+    if (role === "bb" && opts.followUp !== false && displayText.indexOf("What would you like to do next?") === -1) {
+      displayText += "\n\n" + followUpText();
+    }
+    msg.appendChild(el("p", null, displayText));
 
     var resolved = normalizeSources(sourceKeys);
     if (resolved.length) {
       var box = el("div", "bb-sources");
       box.appendChild(el("span", "bb-sources-label", "Sources and retrieval date"));
       resolved.forEach(function (source) {
-        var link = el("a", "bb-source-link", source.title + " (retrieved " + prettyDate(source.retrieved) + ")");
-        link.href = source.url;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        box.appendChild(link);
+        var label = source.title + " (retrieved " + prettyDate(source.retrieved) + ")";
+        if (source.public === false) {
+          box.appendChild(el("span", "bb-source-link is-hidden-link", label));
+        } else {
+          var link = el("a", "bb-source-link", label);
+          link.href = source.url;
+          link.target = "_blank";
+          link.rel = "noreferrer";
+          box.appendChild(link);
+        }
       });
       msg.appendChild(box);
     }
@@ -319,6 +380,17 @@
         pushHistory("assistant", "Handover requested.");
       });
       msg.appendChild(hand);
+    }
+
+    if (role === "bb" && opts.followUps && opts.followUps.length) {
+      var actions = el("div", "bb-followups");
+      opts.followUps.forEach(function (item) {
+        var next = el("button", "bb-followup", item.label);
+        next.type = "button";
+        next.addEventListener("click", function () { answerQuestion(item.question); });
+        actions.appendChild(next);
+      });
+      msg.appendChild(actions);
     }
 
     thread.appendChild(msg);
@@ -491,11 +563,7 @@
         card.classList.toggle("is-flipped");
       }
     });
-    button.addEventListener("click", function (event) {
-      event.stopPropagation();
-      var inChat = Boolean(card.closest("#bb-training-grid"));
-      showPath(type, document.querySelector(inChat ? "#bb-train-output" : "#training-path"));
-    });
+    button.dataset.trainingType = type.id;
   }
 
   function renderTraining() {
@@ -511,6 +579,16 @@
         buildTrainingCard(type, pageGrid);
       });
     }
+    document.querySelectorAll("#bb-training-grid, #training-types").forEach(function (grid) {
+      grid.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-training-type]");
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+        var type = TRAINING_TYPES.find(function (item) { return item.id === button.dataset.trainingType; });
+        showPath(type, document.querySelector(grid.id === "bb-training-grid" ? "#bb-train-output" : "#training-path"));
+      });
+    });
   }
 
   function renderQuick() {
@@ -558,7 +636,14 @@
     renderTraining();
     wireForm();
     wireTrainingLink();
-    addMessage("bb", "Hi there! What would you like to know about payroll processing in The Netherlands?");
+    addMessage("bb", "Hi there. What would you like to know about payroll processing in The Netherlands? You can ask about wage tax, sickness allowance, maternity leave, Akai, Deel, or say teach me.", [], {
+      followUp: false,
+      followUps: [
+        { label: "Teach me", question: "Teach me a short payroll check." },
+        { label: "Ask about wage tax", question: "How is wage tax withheld on Dutch payroll?" },
+        { label: "Akai help", question: "Teach me the Akai verification step." },
+      ],
+    });
     probeBackend();
   }
 

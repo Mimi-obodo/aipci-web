@@ -294,7 +294,7 @@ only pseudonymous training choices and progress in browser storage. No live payr
 system is connected, and Nmbrs remains deliberately disabled.
 
 `AIPCI_STAGE_SECONDS` controls the backend's presentation pacing from 0 to 10,
-defaulting to 6.5 seconds. The static build remains a demonstration surface and
+defaulting to 5 seconds. The static build remains a demonstration surface and
 cannot provide authoritative authentication or review authorization.
 
 The enabled and disabled connection decisions are recorded in the About page and

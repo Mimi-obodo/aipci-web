@@ -22,7 +22,7 @@ const RUN_STATE = {
   blocked_no_rule: ["Blocked", "is-bad"],
 };
 
-const STAGE_SECONDS = Number((window.AIPCI_CONFIG && window.AIPCI_CONFIG.stageSeconds) || 6.5);
+const STAGE_SECONDS = Number((window.AIPCI_CONFIG && window.AIPCI_CONFIG.stageSeconds) || 5);
 const RUN_STAGES = [
   { ms: STAGE_SECONDS * 1000, status: "Issue Analyser is reading the case" },
   { ms: STAGE_SECONDS * 1000, status: "Processor is matching the rule" },
@@ -72,6 +72,9 @@ const EXAMPLES = {
 function applyExample(name) {
   const example = EXAMPLES[name] || EXAMPLES.clean;
   $("#anomaly").value = example.anomaly;
+  $("#entity").value = example.entity || "AIPCI Netherlands BV";
+  $("#period-year").value = String(example.year || 2026);
+  $("#period-month").value = String(example.month || 1);
   $("#classification").value = example.classification;
   $("#jurisdiction").value = example.jurisdiction;
   $("#changes-pay").checked = example.changesPay;
@@ -350,6 +353,51 @@ function resetSteps() {
   document.querySelectorAll("#steps li").forEach((item) => {
     item.classList.remove("is-running", "is-done", "is-blocked", "is-handover");
   });
+  const placeholders = {
+    analyser: "Waiting for the case message.",
+    processor: "Waiting for the Analyser handoff.",
+    validator: "Waiting for the Processor handoff.",
+    gate: "Waiting for Validator reasoning.",
+  };
+  Object.entries(placeholders).forEach(([name, text]) => {
+    const output = $("#stage-output-" + name);
+    if (output) output.textContent = text;
+  });
+}
+
+function renderStageOutput(index, data) {
+  const names = ["analyser", "processor", "validator", "gate"];
+  const output = $("#stage-output-" + names[index]);
+  if (!output || !data) return;
+  output.innerHTML = "";
+  const add = (tag, className, text) => output.appendChild(el(tag, className, text));
+  if (index === 0) {
+    const analyser = data.analyser || {};
+    add("strong", null, analyser.status === "escalate" ? "Escalation output" : "Handoff payload to Processor");
+    if (analyser.status === "escalate") { add("p", null, analyser.reason || "The Analyser stopped the case."); return; }
+    add("p", "stage-handoff-note", "The Analyser passed these questions to the Processor:");
+    const list = el("ul");
+    (analyser.questions || []).forEach((question) => { const item = el("li"); item.appendChild(el("strong", null, question.topic + " - ")); item.appendChild(el("span", null, question.question + " (" + question.kind + ")")); list.appendChild(item); });
+    output.appendChild(list); return;
+  }
+  if (index === 1) {
+    const determinations = (data.processor && data.processor.determinations) || [];
+    add("strong", null, "Processor output passed to Validator");
+    const list = el("ul");
+    determinations.forEach((determination) => { const item = el("li"); item.appendChild(el("strong", null, determination.topic + ": ")); item.appendChild(el("span", null, determination.answer)); item.appendChild(el("small", "stage-meta", "Rules: " + ((determination.rule_ids || []).join(", ") || "none") + " | Confidence: " + Number(determination.confidence || 0).toFixed(2))); list.appendChild(item); });
+    output.appendChild(list); return;
+  }
+  if (index === 2) {
+    const validator = data.validator || {};
+    add("strong", null, "Validator reasoning");
+    add("p", null, "Status: " + (validator.status_label || validator.status || "unknown") + ". Confidence: " + Number(validator.confidence || 0).toFixed(2) + " against " + Number(validator.threshold || 0).toFixed(2) + ".");
+    const list = el("ul");
+    (validator.gate_results || []).forEach((gate) => { const item = el("li"); item.appendChild(el("strong", null, gate.gate + ": ")); item.appendChild(el("span", null, gate.outcome + " - " + gate.detail)); list.appendChild(item); });
+    output.appendChild(list); return;
+  }
+  const action = data.gate_action;
+  add("strong", null, action ? "Human gate is open" : "Human gate not required");
+  add("p", null, action ? "The Validator handed the decision to a named reviewer. Nothing is released automatically." : "The Validator found no pay-affecting gate.");
 }
 
 function shouldStopAfterStage(index, data) {
@@ -396,8 +444,11 @@ async function runStepAnimation(getOutcome) {
     await wait(stage.ms);
 
     if (outcomeError) throw outcomeError;
+    if (!outcome) await outcomePromise;
+    if (outcomeError) throw outcomeError;
 
     elapsed += stage.ms;
+    renderStageOutput(index, outcome);
     const stopped = shouldStopAfterStage(index, outcome);
     item.classList.remove("is-running");
     item.classList.add(stopped ? "is-blocked" : "is-done");
@@ -418,6 +469,7 @@ async function runStepAnimation(getOutcome) {
 
   const gate = items[3];
   const needsGate = Boolean(outcome && outcome.gate_action);
+  renderStageOutput(3, outcome);
   if (gate && needsGate) {
     gate.classList.add("is-handover");
     setRunProgress(100, "Three agents finished. Handing the final output to the human gate.");
@@ -880,6 +932,9 @@ function wireWorkspace() {
 
       const payload = {
         anomaly_description: $("#anomaly").value,
+        entity: $("#entity").value,
+        period_year: Number($("#period-year").value),
+        period_month: Number($("#period-month").value),
         worker_classification: $("#classification").value,
         jurisdiction: $("#jurisdiction").value,
         changes_pay: $("#changes-pay").checked,

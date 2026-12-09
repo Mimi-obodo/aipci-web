@@ -12,7 +12,8 @@ def test_home_page_is_served(client):
     assert "Payroll decisions" in response.text
     assert "How to use" in response.text
     assert "Official sources" in response.text
-    assert "Deel API documentation" in response.text
+    assert "Deel Global Payroll guidance" in response.text
+    assert "developer.deel.com" not in response.text
     assert "Synthetic test data" not in response.text
 
 

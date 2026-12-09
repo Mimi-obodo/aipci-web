@@ -88,6 +88,7 @@ class Processor:
 
         return {
             "agent": "Processor",
+            "input_from": "Issue Analyser.questions",
             "determinations": determinations,
             "source": "anthropic" if used_model else "offline mock",
         }

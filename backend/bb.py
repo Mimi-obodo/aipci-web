@@ -13,7 +13,7 @@ from backend.llm import LLMClient
 
 RETRIEVAL_DATE = date.today().isoformat()
 
-SOURCES: dict[str, dict[str, str]] = {
+SOURCES: dict[str, dict[str, Any]] = {
     "rates": {
         "title": "Belastingdienst payroll tax rates 2026",
         "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/most-important-rates-amounts-percentages-2026",
@@ -45,18 +45,20 @@ SOURCES: dict[str, dict[str, str]] = {
         "retrieved": RETRIEVAL_DATE,
     },
     "nmbrs": {
-        "title": "Nmbrs REST API documentation",
+        "title": "Nmbrs payroll platform guidance",
         "url": "https://developer.payroll.nmbrs.com/docs",
         "retrieved": RETRIEVAL_DATE,
     },
     "deel_docs": {
-        "title": "Deel developer documentation",
-        "url": "https://developer.deel.com/",
+        "title": "Deel Global Payroll guidance",
+        "url": "https://developer.deel.com/api/global-payroll/introduction",
+        "public": False,
         "retrieved": RETRIEVAL_DATE,
     },
     "deel_changelog": {
-        "title": "Deel API changelog",
-        "url": "https://developer.deel.com/api/changelog",
+        "title": "Deel Global Payroll guidance",
+        "url": "https://developer.deel.com/api/global-payroll/introduction",
+        "public": False,
         "retrieved": RETRIEVAL_DATE,
     },
     "akai": {
@@ -67,8 +69,8 @@ SOURCES: dict[str, dict[str, str]] = {
 }
 
 _LIVE_URLS = [
-    ("deel_changelog", "https://developer.deel.com/api/changelog"),
-    ("deel_docs", "https://developer.deel.com/llms.txt"),
+    ("deel_changelog", "https://developer.deel.com/api/global-payroll/introduction"),
+    ("deel_docs", "https://developer.deel.com/api/global-payroll/introduction"),
     ("akai", "https://www.akai.run/"),
 ]
 
@@ -103,8 +105,8 @@ TOOLS_ANSWER = (
 )
 
 DEEL_OFFLINE_ANSWER = (
-    "Deel publishes API changes in its official changelog. Start the FastAPI server with an LLM "
-    "key and network access, and BB will fetch the Deel changelog and developer documentation live. "
+    "Deel publishes product updates in its official Global Payroll changelog. Start the FastAPI server with an LLM "
+    "key and network access, and BB will fetch the approved Deel guidance live. "
     "AIPCI does not hold Deel credentials and does not submit payroll."
 )
 

@@ -26,6 +26,9 @@ _FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 
 class CaseRequest(BaseModel):
     anomaly_description: str = Field(default="")
+    entity: str = Field(default="AIPCI Netherlands BV")
+    period_year: int = Field(default=2026, ge=2000, le=2100)
+    period_month: int = Field(default=1, ge=1, le=12)
     worker_classification: str = Field(default="Employee")
     jurisdiction: str = Field(default="Netherlands")
     changes_pay: bool = Field(default=True)
@@ -112,6 +115,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         )
         case_input = {
             "anomaly_description": request.anomaly_description,
+            "entity": request.entity,
+            "period_year": request.period_year,
+            "period_month": request.period_month,
             "worker_classification": request.worker_classification,
             "jurisdiction": jurisdiction,
             "changes_pay": request.changes_pay,

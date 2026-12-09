@@ -91,6 +91,7 @@ class IssueAnalyser:
                     "status_label": "Questions ready",
                     "reason": None,
                     "questions": generated,
+                    "output_to": "Processor",
                     "source": "anthropic",
                 }
 
@@ -100,6 +101,7 @@ class IssueAnalyser:
             "status_label": "Questions ready",
             "reason": None,
             "questions": self._mock_questions(anomaly_text, classification_text),
+            "output_to": "Processor",
             "source": "offline mock",
         }
 
@@ -141,6 +143,7 @@ class IssueAnalyser:
             "status_label": "Escalated: missing jurisdiction or classification",
             "reason": reason,
             "questions": [],
+            "output_to": None,
             "source": "rules",
         }
 
