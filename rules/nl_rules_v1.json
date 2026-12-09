@@ -1,0 +1,69 @@
+{
+  "version": "nl-rules-v1",
+  "jurisdiction": "Netherlands",
+  "version_date": "2026-01-01",
+  "status": "illustrative, verify before use",
+  "note": "Sample rules only. Figures are marked as placeholders. Do not use for real payroll decisions.",
+  "rules": [
+    {
+      "id": "WT-001",
+      "topic": "wage tax",
+      "text": "Wage tax is withheld from gross pay in bands. The first band uses the rate [bracket rate, to verify]. Each later band uses its own rate.",
+      "source": "Illustrative sample based on the Dutch Wage Tax Act (Wet op de loonbelasting 1964), article [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "keywords": ["wage tax", "loonheffing", "withheld", "withholding", "gross", "bracket", "band", "tax"]
+    },
+    {
+      "id": "WT-002",
+      "topic": "wage tax",
+      "text": "A payroll tax credit reduces the wage tax that is withheld. The credit amount is [credit amount, to verify].",
+      "source": "Illustrative sample based on the Dutch Wage Tax Act, payroll tax credit provisions [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "keywords": ["tax credit", "payroll tax credit", "heffingskorting", "credit", "net pay", "reduces"]
+    },
+    {
+      "id": "WT-003",
+      "topic": "wage tax",
+      "text": "The worker classification can change whether wage tax is withheld and at which rate. A contractor, a director with a major shareholding and an employee are treated differently. Confirm the classification from the contract and the facts before any change.",
+      "source": "Illustrative sample based on the Dutch Wage Tax Act and the Deregulation of Assessment of Employment Relationships Act (Wet DBA) [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "keywords": ["classification", "worker", "contract", "contractor", "director", "self-employed", "zzp", "freelancer", "employee"]
+    },
+    {
+      "id": "PEN-001",
+      "topic": "pension",
+      "text": "Sector pension contributions are split between the employee and the employer. The employee share is [employee share, to verify] and the employer share is [employer share, to verify].",
+      "source": "Illustrative sample based on the Pensions Act (Pensioenwet) and sector scheme rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "keywords": ["pension", "contribution", "sector", "scheme", "employee share", "employer share", "pensioen"]
+    },
+    {
+      "id": "GDPR-001",
+      "topic": "GDPR",
+      "text": "Personal data must be minimised and kept only as long as needed. A payroll audit trail should store a hash of the data, not the raw personal data.",
+      "source": "Illustrative sample based on GDPR Article 5 [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "keywords": ["gdpr", "personal data", "privacy", "data", "records", "minimise", "minimize", "bsn", "iban", "audit"]
+    },
+    {
+      "id": "GDPR-002",
+      "topic": "GDPR",
+      "text": "A decision about a person should not be based solely on automated processing where it has a legal or similarly significant effect. A human must be involved before the decision is made.",
+      "source": "Illustrative sample based on GDPR Article 22 [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "keywords": ["automated", "human", "decision", "pay", "significant", "solely", "approval"]
+    }
+  ]
+}

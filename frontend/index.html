@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIPCI - AI Payroll Compliance Investigator</title>
+  <meta name="description" content="AIPCI prototype: three payroll agents, a human gate, and a training tutor. Synthetic data only.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">AI</span>
+      <div class="brand-text">
+        <h1>AIPCI</h1>
+        <p>AI Payroll Compliance Investigator</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" id="tab-workflow" role="tab" aria-selected="true" aria-controls="workflow-page" data-tab="workflow">Workflow</button>
+      <button class="tab" id="tab-training" role="tab" aria-selected="false" aria-controls="training-page" data-tab="training">Training</button>
+    </nav>
+  </header>
+
+  <div class="banner" role="note">
+    Synthetic test data. Prototype. Not tax advice. A human makes every pay decision.
+  </div>
+
+  <main id="main">
+    <section id="workflow-page" class="page" role="tabpanel" aria-labelledby="tab-workflow">
+      <div class="intro">
+        <h2>Investigate a payroll case</h2>
+        <p class="muted">
+          Describe what changed. The Issue Analyser splits the case into questions, the Processor
+          finds the rule, and the Validator checks the answer. Anything that changes pay stops at
+          the human gate.
+        </p>
+      </div>
+
+      <div class="workflow-top">
+        <form id="case-form" class="card" novalidate>
+          <h3>Case details</h3>
+          <label for="example">Example case</label>
+          <select id="example">
+            <option value="clean" selected>Clean case (stops at the gate)</option>
+            <option value="missing">Missing jurisdiction (escalation)</option>
+            <option value="low">Low confidence (contractor)</option>
+            <option value="norule">Unsupported topic (no rule found)</option>
+          </select>
+
+          <label for="anomaly">Anomaly description</label>
+          <textarea id="anomaly" rows="4" required>Gross pay changed for one employee after a mid-month contract change. Net pay rose more than expected.</textarea>
+
+          <div class="form-row">
+            <div>
+              <label for="classification">Worker classification</label>
+              <select id="classification">
+                <option value="Employee" selected>Employee</option>
+                <option value="Contractor">Contractor</option>
+                <option value="Director">Director</option>
+                <option value="Unclear">Unclear</option>
+              </select>
+            </div>
+            <div>
+              <label for="jurisdiction">Jurisdiction</label>
+              <select id="jurisdiction">
+                <option value="Netherlands" selected>Netherlands</option>
+                <option value="Belgium">Belgium</option>
+                <option value="Germany">Germany</option>
+                <option value="">Not sure</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="changes-pay" checked>
+            <span>This case changes pay or worker classification</span>
+          </label>
+
+          <button type="submit" class="primary" id="run-button">Run three agents</button>
+          <p class="muted small">Runs fully offline when no Anthropic key is set.</p>
+        </form>
+
+        <div class="card steps-card">
+          <h3>Agent pipeline</h3>
+          <ol class="steps" id="steps">
+            <li data-step="analyser">
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <strong>Issue Analyser</strong>
+                <p>Breaks the anomaly into precise questions.</p>
+              </div>
+            </li>
+            <li data-step="processor">
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <strong>Processor</strong>
+                <p>Finds the rule and drafts a determination.</p>
+              </div>
+            </li>
+            <li data-step="validator">
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <strong>Validator</strong>
+                <p>Checks the citation, confidence and the human gate.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <section id="result" class="result" hidden>
+        <div id="status-banner" class="status is-neutral" role="status"></div>
+
+        <div id="escalation" class="card" hidden>
+          <h3>Escalation</h3>
+          <p id="escalation-reason"></p>
+          <p class="muted">A human must supply the missing information before the case can continue.</p>
+        </div>
+
+        <div id="determinations-card" class="card" hidden>
+          <div class="card-head">
+            <h3>Determinations</h3>
+            <span class="muted small">Click a citation to read the rule.</span>
+          </div>
+          <div id="determinations"></div>
+          <div id="rule-detail" class="rule-detail" hidden></div>
+        </div>
+
+        <div id="gate-panel" class="card gate" hidden></div>
+
+        <div class="card log-card">
+          <div class="card-head">
+            <h3>Audit log</h3>
+            <button type="button" id="verify-log" class="ghost">Verify log</button>
+          </div>
+          <p id="verify-result" class="muted small"></p>
+          <div id="audit-entries" class="audit"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="training-page" class="page" role="tabpanel" aria-labelledby="tab-training" hidden>
+      <div class="intro">
+        <h2>Train on the rules</h2>
+        <p class="muted">
+          Learn a rule, then practise on a made-up case. The Tutor checks what you would look at
+          and what you would escalate, and shows the rule behind the answer.
+        </p>
+      </div>
+
+      <div class="training-top">
+        <div class="card progress-card">
+          <h3>Progress</h3>
+          <div class="progress" role="progressbar" aria-label="Overall training progress" aria-valuemin="0" aria-valuemax="100">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <p id="progress-text" class="muted small">Loading progress.</p>
+        </div>
+        <div class="card note-card">
+          <h3>How to practise</h3>
+          <p class="muted">
+            Name the checks you would do first, in order, and say what you would hand to a human.
+            The Tutor looks for the key checks, not exact wording.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Lessons</h3>
+        <div id="lessons" class="lessons"></div>
+      </div>
+
+      <div class="card practice-card">
+        <div class="card-head">
+          <h3>Practice case</h3>
+          <button type="button" id="next-case" class="ghost">Next case</button>
+        </div>
+        <div id="practice-case" class="practice-case">
+          <p class="muted">Loading a practice case.</p>
+        </div>
+
+        <form id="practice-form" novalidate>
+          <label for="checks">What I would check first</label>
+          <textarea id="checks" rows="3" placeholder="e.g. Check gross pay against the contract, then check wage tax withholding."></textarea>
+
+          <label for="escalate">What I would escalate</label>
+          <textarea id="escalate" rows="2" placeholder="e.g. Any pension change goes to a specialist."></textarea>
+
+          <button type="submit" class="primary" id="answer-button">Get feedback</button>
+        </form>
+
+        <div id="feedback" class="feedback" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      AIPCI is a prototype for a final year thesis. All data is synthetic. Rules are illustrative
+      and must be verified before use. A human makes every pay decision.
+    </p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
