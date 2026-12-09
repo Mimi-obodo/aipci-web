@@ -2790,6 +2790,15 @@ body.guide-open {
 .academy-primary, .academy-ghost, .academy-filter, .academy-quiz-option, .player-lesson { cursor: pointer; }
 .academy-primary { border: 0; font: inherit; }
 .player-lesson { border: 0; border-bottom: 1px solid #eadfd5; background: transparent; color: #66536b; font: inherit; line-height: 1.35; }
+.academy-curriculum-item { border-bottom: 1px solid #eadfd5; }
+.academy-curriculum-item summary { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; padding: 16px 0; cursor: pointer; list-style: none; }
+.academy-curriculum-item summary::-webkit-details-marker { display: none; }
+.academy-curriculum-item summary::after { content: "+"; color: #b44f70; font-size: 1.3rem; }
+.academy-curriculum-item[open] summary::after { content: "-"; }
+.academy-curriculum-body { padding: 0 42px 16px; color: #6f5c70; }
+.academy-lesson-start { display: inline-block; margin-top: 9px; color: #b44f70; font-weight: 700; text-decoration: none; }
+.academy-video-wrap { margin: 24px 0; overflow: hidden; border-radius: 14px; background: #30243d; box-shadow: 0 15px 28px rgba(48,36,61,.16); }
+.academy-video { display: block; width: 100%; max-height: 360px; background: #30243d; }
 html[data-theme="dark"] .academy-page { background: #17141e; color: #eee7f0; }
 html[data-theme="dark"] .academy-header, html[data-theme="dark"] .academy-stats div, html[data-theme="dark"] .academy-card, html[data-theme="dark"] .academy-enrol, html[data-theme="dark"] .academy-continue, html[data-theme="dark"] .academy-curriculum div { background: #211b2a; border-color: #44364d; }
 html[data-theme="dark"] .academy-brand, html[data-theme="dark"] .academy-brand strong, html[data-theme="dark"] .academy-card h3, html[data-theme="dark"] .academy-section h2, html[data-theme="dark"] .academy-detail h1, html[data-theme="dark"] .academy-dashboard h1, html[data-theme="dark"] .academy-path-detail h1, html[data-theme="dark"] .academy-lesson-view h1, html[data-theme="dark"] .academy-enrol { color: #f3eaf5; }
@@ -2809,6 +2818,8 @@ html[data-theme="dark"] .player-lesson.is-current { background: #56394e; color: 
 html[data-theme="dark"] .academy-quiz { background: #56394e; }
 html[data-theme="dark"] .academy-quiz-option { background: #211b2a; border-color: #765268; color: #f3eaf5; }
 html[data-theme="dark"] .academy-footer { border-color: #44364d; color: #c7b9cc; }
+html[data-theme="dark"] .academy-curriculum-item { border-color: #44364d; }
+html[data-theme="dark"] .academy-curriculum-body { color: #c7b9cc; }
 .v3-section { min-height: 100vh; padding-top: 150px; }
 .v3-page[hidden] { display: none; }
 .v3-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
