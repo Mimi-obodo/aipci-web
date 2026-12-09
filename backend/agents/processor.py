@@ -20,7 +20,9 @@ class Processor:
         self.store = store
         self.llm = llm
 
-    def process(self, questions: list[dict[str, Any]]) -> dict[str, Any]:
+    def process(
+        self, questions: list[dict[str, Any]], jurisdiction: str | None = None
+    ) -> dict[str, Any]:
         determinations: list[dict[str, Any]] = []
         used_model = False
 
@@ -28,7 +30,7 @@ class Processor:
             topic = str(question.get("topic", "")).strip()
             prompt_text = str(question.get("question", "")).strip()
             requested_kind = str(question.get("kind", "interpretive")).strip().lower()
-            matches = self.store.match(topic, prompt_text)
+            matches = self.store.match(topic, prompt_text, jurisdiction)
 
             if not matches:
                 determinations.append(
@@ -52,8 +54,15 @@ class Processor:
                 if requested_kind == "deterministic" and all_deterministic
                 else "interpretive"
             )
-            confidence = RULE_CONFIDENCE.get(primary["id"], 0.75)
-            answer = ANSWERS.get(primary["id"], primary.get("text", ""))
+            if primary.get("confidence") is not None:
+                confidence = float(primary["confidence"])
+            else:
+                confidence = RULE_CONFIDENCE.get(primary["id"], 0.75)
+            answer = (
+                primary.get("answer")
+                or ANSWERS.get(primary["id"])
+                or primary.get("text", "")
+            )
 
             if (
                 kind == "interpretive"

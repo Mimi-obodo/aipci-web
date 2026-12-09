@@ -11,6 +11,27 @@ const STATUS_CLASS = {
   rejected: "is-bad",
 };
 
+const RUN_STATE = {
+  ready_for_review: ["Human review", "is-warn"],
+  ready_no_gate: ["No gate needed", "is-ok"],
+  approved: ["Approved", "is-ok"],
+  rejected: ["Rejected", "is-bad"],
+  escalated: ["Escalated", "is-warn"],
+  blocked_schema: ["Blocked", "is-bad"],
+  blocked_citation: ["Blocked", "is-bad"],
+  blocked_no_rule: ["Blocked", "is-bad"],
+};
+
+const RUN_STAGES = [
+  { ms: 6000, status: "Issue Analyser is reading the case" },
+  { ms: 5000, status: "Processor is matching the rule" },
+  { ms: 3000, status: "Validator is checking citations" },
+];
+
+const GATE_HANDOVER_MS = 500;
+const TOTAL_RUN_MS = RUN_STAGES.reduce((total, stage) => total + stage.ms, 0);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 let currentCase = null;
 let currentPracticeId = null;
 let trainingLoaded = false;
@@ -90,6 +111,186 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function setRunState(label, className) {
+  const state = $("#run-state");
+  if (!state) return;
+  state.textContent = label;
+  state.className = "run-state" + (className ? " " + className : "");
+}
+
+function setRunProgress(percent, status) {
+  const fill = $("#run-progress");
+  const value = Math.max(0, Math.min(100, percent));
+  if (fill) fill.style.width = value + "%";
+  const bar = document.querySelector(".run-progress");
+  if (bar) bar.setAttribute("aria-valuenow", String(Math.round(value)));
+  const text = $("#run-status");
+  if (text && status !== undefined) text.textContent = status;
+}
+
+function updateRunState(data) {
+  const config = RUN_STATE[data.status] || ["Done", ""];
+  setRunState(config[0], config[1]);
+
+  let message = "Case complete.";
+  if (data.status === "ready_for_review") {
+    message = "Decision ready. The human gate is waiting.";
+  } else if (data.status === "ready_no_gate") {
+    message = "Case complete. No gate was required.";
+  } else if (data.status === "approved") {
+    message = "Decision recorded. The audit log is updated.";
+  } else if (data.status === "rejected") {
+    message = "Rejected. The case is closed and the log is updated.";
+  } else if (data.status === "escalated") {
+    message = "A human must supply the missing information.";
+  } else if (String(data.status).startsWith("blocked")) {
+    message = "Blocked before release. Review the reason below.";
+  }
+  setRunProgress(100, message);
+}
+
+function initChrome() {
+  const root = document.documentElement;
+  const toggle = $("#theme-toggle");
+
+  const syncTheme = () => {
+    const dark = root.dataset.theme === "dark";
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+      toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#070B16" : "#F7F7FB");
+  };
+
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("aipci-theme", root.dataset.theme);
+      } catch (error) {
+        /* storage can be unavailable */
+      }
+      syncTheme();
+    });
+    syncTheme();
+  }
+
+  const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+  if (themeMedia.addEventListener) {
+    themeMedia.addEventListener("change", (event) => {
+      try {
+        if (localStorage.getItem("aipci-theme")) return;
+      } catch (error) {
+        /* storage can be unavailable */
+      }
+      root.dataset.theme = event.matches ? "dark" : "light";
+      syncTheme();
+    });
+  }
+
+  const header = $("#site-header");
+  if (header) {
+    const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  let closeMenu = () => {};
+  const menu = $("#site-menu");
+  const menuButton = $("#menu-button");
+  if (menu && menuButton) {
+    const setMenu = (open) => {
+      menu.classList.toggle("is-open", open);
+      menuButton.classList.toggle("is-open", open);
+      menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+      menu.setAttribute("aria-hidden", open ? "false" : "true");
+    };
+    closeMenu = () => setMenu(false);
+    menuButton.addEventListener("click", () => setMenu(!menu.classList.contains("is-open")));
+    menu.querySelectorAll("a, button").forEach((item) => item.addEventListener("click", () => setMenu(false)));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setMenu(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (!menu.classList.contains("is-open")) return;
+      if (menu.contains(event.target) || menuButton.contains(event.target)) return;
+      setMenu(false);
+    });
+  }
+
+  const guide = $("#how-to");
+  if (guide) {
+    const panel = guide.querySelector(".guide-panel");
+    let lastFocus = null;
+    const setGuide = (open) => {
+      guide.classList.toggle("is-open", open);
+      guide.setAttribute("aria-hidden", open ? "false" : "true");
+      document.body.classList.toggle("guide-open", open);
+      if (open) {
+        lastFocus = document.activeElement;
+        closeMenu();
+        if (panel) panel.focus({ preventScroll: true });
+      } else if (lastFocus && typeof lastFocus.focus === "function") {
+        lastFocus.focus({ preventScroll: true });
+        lastFocus = null;
+      }
+    };
+
+    document.querySelectorAll("[data-guide-open]").forEach((trigger) => {
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        setGuide(true);
+      });
+    });
+    guide.querySelectorAll("[data-guide-close]").forEach((closer) => {
+      closer.addEventListener("click", () => setGuide(false));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!guide.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        setGuide(false);
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const focusable = Array.from(
+        panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      ).filter((node) => !node.disabled && node.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  const reveals = Array.from(document.querySelectorAll(".reveal"));
+  if (reveals.length) {
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      reveals.forEach((item) => item.classList.add("in"));
+    } else {
+      reveals.forEach((item) => item.classList.add("reveal-ready"));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      reveals.forEach((item) => observer.observe(item));
+    }
+  }
+}
+
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach((tab) => {
     const active = tab.dataset.tab === name;
@@ -106,19 +307,87 @@ function switchTab(name) {
 
 function resetSteps() {
   document.querySelectorAll("#steps li").forEach((item) => {
-    item.classList.remove("is-running", "is-done", "is-blocked");
+    item.classList.remove("is-running", "is-done", "is-blocked", "is-handover");
   });
 }
 
-async function runStepAnimation() {
+function shouldStopAfterStage(index, data) {
+  if (!data) return false;
+  if (index === 0) return Boolean(data.analyser && data.analyser.status === "escalate");
+  if (index === 1) {
+    const determinations = data.processor ? data.processor.determinations : [];
+    return determinations.some((item) => item.status === "no rule found");
+  }
+  if (index === 2) {
+    return !data.validator || String(data.validator.status).startsWith("blocked");
+  }
+  return false;
+}
+
+function stageCompletionStatus(index, stopped) {
+  if (stopped) return "Case stopped. Showing the reason.";
+  if (index === 0) return "Analyser handed the case to the Processor.";
+  if (index === 1) return "Processor handed the case to the Validator.";
+  return "Validator finished. Preparing the final output.";
+}
+
+async function runStepAnimation(getOutcome) {
   resetSteps();
   const items = Array.from(document.querySelectorAll("#steps li"));
-  for (const item of items) {
+  let elapsed = 0;
+  let outcome = null;
+  let outcomeError = null;
+  const outcomePromise = getOutcome()
+    .then((data) => {
+      outcome = data;
+    })
+    .catch((err) => {
+      outcomeError = err;
+    });
+
+  setRunProgress(0, "Starting the pipeline.");
+
+  for (let index = 0; index < RUN_STAGES.length; index += 1) {
+    const item = items[index];
+    const stage = RUN_STAGES[index];
     item.classList.add("is-running");
-    await wait(280);
+    setRunProgress((elapsed / TOTAL_RUN_MS) * 100, stage.status);
+    await wait(stage.ms);
+
+    if (outcomeError) throw outcomeError;
+
+    elapsed += stage.ms;
+    const stopped = shouldStopAfterStage(index, outcome);
     item.classList.remove("is-running");
-    item.classList.add("is-done");
+    item.classList.add(stopped ? "is-blocked" : "is-done");
+    setRunProgress(
+      (elapsed / TOTAL_RUN_MS) * 100,
+      stageCompletionStatus(index, stopped)
+    );
+
+    if (stopped) {
+      items.slice(index + 1).forEach((next) => next.classList.add("is-blocked"));
+      setRunProgress(100, "Case stopped. The final output explains why.");
+      return outcome;
+    }
   }
+
+  if (!outcome) await outcomePromise;
+  if (outcomeError) throw outcomeError;
+
+  const gate = items[3];
+  const needsGate = Boolean(outcome && outcome.gate_action);
+  if (gate && needsGate) {
+    gate.classList.add("is-handover");
+    setRunProgress(100, "Three agents finished. Handing the final output to the human gate.");
+    await wait(GATE_HANDOVER_MS);
+  }
+
+  setRunProgress(
+    100,
+    needsGate ? "Decision ready. The human gate is open." : "Decision ready. No human gate is needed."
+  );
+  return outcome;
 }
 
 function applyStepOutcome(data) {
@@ -126,10 +395,16 @@ function applyStepOutcome(data) {
   const analyser = items[0];
   const processor = items[1];
   const validator = items[2];
+  const gate = items[3];
 
   resetSteps();
+  if (!analyser || !processor || !validator) return;
+
   if (data.analyser && data.analyser.status === "escalate") {
     analyser.classList.add("is-blocked");
+    processor.classList.add("is-blocked");
+    validator.classList.add("is-blocked");
+    if (gate) gate.classList.add("is-blocked");
     return;
   }
   analyser.classList.add("is-done");
@@ -138,16 +413,22 @@ function applyStepOutcome(data) {
   const hasNoRule = determinations.some((item) => item.status === "no rule found");
   if (hasNoRule) {
     processor.classList.add("is-blocked");
-  } else {
-    processor.classList.add("is-done");
+    validator.classList.add("is-blocked");
+    if (gate) gate.classList.add("is-blocked");
+    return;
   }
+  processor.classList.add("is-done");
 
-  if (!data.validator) {
+  if (!data.validator || String(data.validator.status).startsWith("blocked")) {
     validator.classList.add("is-blocked");
-  } else if (data.validator.status.startsWith("blocked")) {
-    validator.classList.add("is-blocked");
-  } else {
-    validator.classList.add("is-done");
+    if (gate) gate.classList.add("is-blocked");
+    return;
+  }
+  validator.classList.add("is-done");
+
+  if (gate) {
+    gate.classList.add("is-done");
+    if (data.gate_action) gate.classList.add("is-handover");
   }
 }
 
@@ -272,7 +553,11 @@ function renderGate(data) {
   const head = el("div", "card-head");
   head.appendChild(el("h3", null, "Human gate"));
   const badgeClass =
-    action.status === "approved" ? "badge is-ok" : action.status === "rejected" ? "badge is-bad" : "badge is-warn";
+    action.status === "approved"
+      ? "badge is-ok"
+      : action.status === "rejected"
+      ? "badge is-bad"
+      : "badge is-warn";
   head.appendChild(el("span", badgeClass, action.status));
   panel.appendChild(head);
 
@@ -365,7 +650,8 @@ function renderAudit(data) {
     const row = el("div", "audit-row");
     row.appendChild(el("span", "audit-time", fmt(entry.timestamp)));
     row.appendChild(el("span", "audit-agent", entry.agent));
-    const confidence = entry.confidence != null ? " (confidence " + Number(entry.confidence).toFixed(2) + ")" : "";
+    const confidence =
+      entry.confidence != null ? " (confidence " + Number(entry.confidence).toFixed(2) + ")" : "";
     row.appendChild(el("span", "audit-disp", entry.disposition + confidence));
     row.appendChild(el("span", "audit-hash", "#" + entry.id + " " + String(entry.entry_hash || "").slice(0, 10)));
     wrap.appendChild(row);
@@ -383,6 +669,7 @@ function renderCase(data) {
   renderDeterminations(data);
   renderGate(data);
   renderAudit(data);
+  updateRunState(data);
 }
 
 function showWorkflowError(err) {
@@ -390,6 +677,10 @@ function showWorkflowError(err) {
   const banner = $("#status-banner");
   banner.className = "status is-bad";
   banner.textContent = "Request failed: " + err.message;
+  resetSteps();
+  document.querySelectorAll("#steps li").forEach((item) => item.classList.add("is-blocked"));
+  setRunState("Error", "is-bad");
+  setRunProgress(100, "Run failed. Check the case details and try again.");
 }
 
 function renderProgress(progress) {
@@ -493,99 +784,172 @@ function showTrainingError(err) {
   $("#progress-text").textContent = "Could not load training: " + err.message;
 }
 
-function init() {
+function wireWorkspace() {
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
 
-  $("#example").addEventListener("change", (event) => {
-    applyExample(event.target.value);
+  document.querySelectorAll("[data-tab-target]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const target = link.dataset.tabTarget;
+      if (target) switchTab(target);
+      const workspace = $("#workspace");
+      if (workspace) {
+        workspace.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+      try {
+        history.replaceState(null, "", "#workspace");
+      } catch (error) {
+        /* history can be unavailable */
+      }
+    });
   });
+
+  const exampleSelect = $("#example");
+  if (exampleSelect) {
+    exampleSelect.addEventListener("change", (event) => {
+      applyExample(event.target.value);
+    });
+  }
   applyExample("clean");
 
-  $("#case-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = $("#run-button");
-    button.disabled = true;
-    $("#result").hidden = true;
-    const payload = {
-      anomaly_description: $("#anomaly").value,
-      worker_classification: $("#classification").value,
-      jurisdiction: $("#jurisdiction").value,
-      changes_pay: $("#changes-pay").checked,
-    };
-    try {
-      const request = api("/api/cases", { method: "POST", body: JSON.stringify(payload) });
-      await runStepAnimation();
-      const data = await request;
-      currentCase = data;
-      applyStepOutcome(data);
-      renderCase(data);
-      $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) {
-      showWorkflowError(err);
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  $("#verify-log").addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    const out = $("#verify-result");
-    try {
-      const result = await api("/api/log/verify");
-      if (result.ok) {
-        out.textContent = "Log intact. " + result.entries + " entries verified.";
-        out.className = "muted small is-ok";
-      } else {
-        out.textContent =
-          "Tampering detected at entry " + result.broken_id + ". " + result.reason;
-        out.className = "muted small is-bad";
+  const caseForm = $("#case-form");
+  if (caseForm) {
+    caseForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("#run-button");
+      const originalLabel = button ? button.textContent : "";
+      if (button) {
+        button.disabled = true;
+        button.classList.add("is-loading");
+        button.textContent = "Processing...";
       }
-    } catch (err) {
-      out.textContent = "Verify failed: " + err.message;
-      out.className = "muted small is-bad";
-    } finally {
-      button.disabled = false;
-    }
-  });
+      $("#result").hidden = true;
+      setRunState("Running", "is-warn");
+      setRunProgress(0, "Starting the pipeline.");
 
-  $("#practice-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!currentPracticeId) return;
-    const button = $("#answer-button");
-    button.disabled = true;
-    try {
-      const result = await api("/api/training/answer", {
-        method: "POST",
-        body: JSON.stringify({
-          case_id: currentPracticeId,
-          checks: $("#checks").value,
-          escalate: $("#escalate").value,
-        }),
-      });
-      renderFeedback(result);
-      if (result.progress) renderProgress(result.progress);
-    } catch (err) {
-      alert("Could not get feedback: " + err.message);
-    } finally {
-      button.disabled = false;
-    }
-  });
+      const payload = {
+        anomaly_description: $("#anomaly").value,
+        worker_classification: $("#classification").value,
+        jurisdiction: $("#jurisdiction").value,
+        changes_pay: $("#changes-pay").checked,
+      };
 
-  $("#next-case").addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    try {
-      const caseData = await api("/api/training/next-case");
-      renderPractice(caseData);
-    } catch (err) {
-      alert("Could not load the next case: " + err.message);
-    } finally {
-      button.disabled = false;
-    }
-  });
+      try {
+        const request = api("/api/cases", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+
+        const data = await runStepAnimation(() => request);
+        if (!data) throw new Error("No case result was returned.");
+
+        currentCase = data;
+        applyStepOutcome(data);
+        renderCase(data);
+        $("#result").scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      } catch (err) {
+        showWorkflowError(err);
+        $("#result").scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.classList.remove("is-loading");
+          button.textContent = originalLabel || "Run three agents (14s)";
+        }
+      }
+    });
+  }
+
+  const verifyButton = $("#verify-log");
+  if (verifyButton) {
+    verifyButton.addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      const out = $("#verify-result");
+      try {
+        const result = await api("/api/log/verify");
+        if (result.ok) {
+          out.textContent = "Log intact. " + result.entries + " entries verified.";
+          out.className = "muted small is-ok";
+        } else {
+          out.textContent = "Tampering detected at entry " + result.broken_id + ". " + result.reason;
+          out.className = "muted small is-bad";
+        }
+      } catch (err) {
+        out.textContent = "Verify failed: " + err.message;
+        out.className = "muted small is-bad";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  const practiceForm = $("#practice-form");
+  if (practiceForm) {
+    practiceForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentPracticeId) return;
+      const button = $("#answer-button");
+      button.disabled = true;
+      try {
+        const result = await api("/api/training/answer", {
+          method: "POST",
+          body: JSON.stringify({
+            case_id: currentPracticeId,
+            checks: $("#checks").value,
+            escalate: $("#escalate").value,
+          }),
+        });
+        renderFeedback(result);
+        if (result.progress) renderProgress(result.progress);
+      } catch (err) {
+        alert("Could not get feedback: " + err.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  const nextCase = $("#next-case");
+  if (nextCase) {
+    nextCase.addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const caseData = await api("/api/training/next-case");
+        renderPractice(caseData);
+      } catch (err) {
+        alert("Could not load the next case: " + err.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 }
 
-init();
+function init() {
+  initChrome();
+  wireWorkspace();
+}
+
+try {
+  init();
+} catch (err) {
+  const banner = $("#status-banner");
+  if (banner) {
+    $("#result").hidden = false;
+    banner.className = "status is-bad";
+    banner.textContent = "Could not start the app: " + err.message;
+    setRunState("Error", "is-bad");
+    setRunProgress(100, "Startup failed. Reload the page.");
+  }
+  console.error(err);
+}

@@ -10,10 +10,30 @@ def test_issue_analyser_escalates_when_jurisdiction_missing():
 
 def test_issue_analyser_escalates_for_uncovered_country():
     result = IssueAnalyser().analyse(
-        "Gross pay changed for one employee.", "Employee", "Belgium"
+        "Gross pay changed for one employee.", "Employee", "United States"
     )
     assert result["status"] == "escalate"
-    assert "Netherlands" in result["reason"]
+    assert "10-country" in result["reason"]
+
+
+def test_issue_analyser_supports_ten_jurisdictions():
+    countries = [
+        "Netherlands",
+        "Belgium",
+        "Germany",
+        "France",
+        "Ireland",
+        "Italy",
+        "Spain",
+        "Poland",
+        "Sweden",
+        "United Kingdom",
+    ]
+    for country in countries:
+        result = IssueAnalyser().analyse(
+            "Gross pay changed for one employee.", "Employee", country
+        )
+        assert result["status"] == "ok", country
 
 
 def test_issue_analyser_builds_questions_for_a_clean_dutch_case():

@@ -4,207 +4,637 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AIPCI - AI Payroll Compliance Investigator</title>
-  <meta name="description" content="AIPCI prototype: three payroll agents, a human gate, and a training tutor. Synthetic data only.">
+  <meta name="description" content="AIPCI runs three payroll agents across ten jurisdictions, checks every citation, and hands pay-affecting cases to a named human. Official sources, read-only integrations, and a clear audit trail.">
+  <meta name="theme-color" content="#070B16">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1F3A'/%3E%3Crect x='11' y='11' width='10' height='10' rx='2' fill='%23B9A7FF'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("aipci-theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">AI</span>
-      <div class="brand-text">
-        <h1>AIPCI</h1>
-        <p>AI Payroll Compliance Investigator</p>
-      </div>
-    </div>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab is-active" id="tab-workflow" role="tab" aria-selected="true" aria-controls="workflow-page" data-tab="workflow">Workflow</button>
-      <button class="tab" id="tab-training" role="tab" aria-selected="false" aria-controls="training-page" data-tab="training">Training</button>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#top" aria-label="AIPCI home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-copy">
+        <span class="brand-name">AIPCI</span>
+        <span class="brand-sub">Payroll compliance</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-link" href="#purpose">Purpose</a>
+      <a class="nav-link" href="#how">How it works</a>
+      <a class="nav-link" href="#agents">Agents</a>
+      <a class="nav-link" href="#sources">Sources</a>
+      <button class="nav-link nav-link-button" type="button" data-guide-open>How to use</button>
+      <a class="nav-link" href="#workspace" data-tab-target="workflow">Workspace</a>
+      <a class="nav-link" href="#workspace" data-tab-target="training">Training</a>
+      <a class="nav-link nav-link-gh" href="https://github.com/Mimi-obodo/aipci-web" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+      <button class="menu-button" id="menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
+        <span></span><span></span>
+      </button>
+    </div>
   </header>
 
-  <div class="banner" role="note">
-    Synthetic test data. Prototype. Not tax advice. A human makes every pay decision.
+  <div class="site-menu" id="site-menu" aria-hidden="true">
+    <nav aria-label="Mobile">
+      <a href="#purpose">Purpose</a>
+      <a href="#how">How it works</a>
+      <a href="#agents">Agents</a>
+      <a href="#sources">Sources</a>
+      <button type="button" data-guide-open>How to use</button>
+      <a href="#workspace" data-tab-target="workflow">Workspace</a>
+      <a href="#workspace" data-tab-target="training">Training</a>
+      <a href="https://github.com/Mimi-obodo/aipci-web" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
   </div>
 
   <main id="main">
-    <section id="workflow-page" class="page" role="tabpanel" aria-labelledby="tab-workflow">
-      <div class="intro">
-        <h2>Investigate a payroll case</h2>
-        <p class="muted">
-          Describe what changed. The Issue Analyser splits the case into questions, the Processor
-          finds the rule, and the Validator checks the answer. Anything that changes pay stops at
-          the human gate.
-        </p>
-      </div>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
 
-      <div class="workflow-top">
-        <form id="case-form" class="card" novalidate>
-          <h3>Case details</h3>
-          <label for="example">Example case</label>
-          <select id="example">
-            <option value="clean" selected>Clean case (stops at the gate)</option>
-            <option value="missing">Missing jurisdiction (escalation)</option>
-            <option value="low">Low confidence (contractor)</option>
-            <option value="norule">Unsupported topic (no rule found)</option>
-          </select>
+      <div class="hero-content">
+        <p class="hero-kicker">Three agents <span class="dot-sep" aria-hidden="true"></span> 14 seconds <span class="dot-sep" aria-hidden="true"></span> One human decision</p>
+        <h1 class="hero-title" id="hero-title">Payroll decisions, <br><em>checked before anyone gets paid.</em></h1>
+        <p class="hero-sub">AIPCI reads the case in one of ten jurisdictions, matches the rule, cites the source, and stops at a named human. No approval, no pay change.</p>
 
-          <label for="anomaly">Anomaly description</label>
-          <textarea id="anomaly" rows="4" required>Gross pay changed for one employee after a mid-month contract change. Net pay rose more than expected.</textarea>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#workspace" data-tab-target="workflow">Run a case <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <button class="btn btn-ghost" type="button" data-guide-open>How to use</button>
+        </div>
 
-          <div class="form-row">
-            <div>
-              <label for="classification">Worker classification</label>
-              <select id="classification">
-                <option value="Employee" selected>Employee</option>
-                <option value="Contractor">Contractor</option>
-                <option value="Director">Director</option>
-                <option value="Unclear">Unclear</option>
-              </select>
-            </div>
-            <div>
-              <label for="jurisdiction">Jurisdiction</label>
-              <select id="jurisdiction">
-                <option value="Netherlands" selected>Netherlands</option>
-                <option value="Belgium">Belgium</option>
-                <option value="Germany">Germany</option>
-                <option value="">Not sure</option>
-              </select>
-            </div>
-          </div>
-
-          <label class="check">
-            <input type="checkbox" id="changes-pay" checked>
-            <span>This case changes pay or worker classification</span>
-          </label>
-
-          <button type="submit" class="primary" id="run-button">Run three agents</button>
-          <p class="muted small">Runs fully offline when no Anthropic key is set.</p>
-        </form>
-
-        <div class="card steps-card">
-          <h3>Agent pipeline</h3>
-          <ol class="steps" id="steps">
-            <li data-step="analyser">
-              <span class="dot" aria-hidden="true"></span>
-              <div>
-                <strong>Issue Analyser</strong>
-                <p>Breaks the anomaly into precise questions.</p>
-              </div>
-            </li>
-            <li data-step="processor">
-              <span class="dot" aria-hidden="true"></span>
-              <div>
-                <strong>Processor</strong>
-                <p>Finds the rule and drafts a determination.</p>
-              </div>
-            </li>
-            <li data-step="validator">
-              <span class="dot" aria-hidden="true"></span>
-              <div>
-                <strong>Validator</strong>
-                <p>Checks the citation, confidence and the human gate.</p>
-              </div>
-            </li>
-          </ol>
+        <div class="hero-pipeline" aria-label="Agent pipeline">
+          <div class="pipeline-step"><span class="pipeline-num">01</span><span>6s Analyse</span></div>
+          <div class="pipeline-step"><span class="pipeline-num">02</span><span>5s Match</span></div>
+          <div class="pipeline-step"><span class="pipeline-num">03</span><span>3s Validate</span></div>
+          <div class="pipeline-step is-human"><span class="pipeline-num">04</span><span>Human gate</span></div>
         </div>
       </div>
 
-      <section id="result" class="result" hidden>
-        <div id="status-banner" class="status is-neutral" role="status"></div>
-
-        <div id="escalation" class="card" hidden>
-          <h3>Escalation</h3>
-          <p id="escalation-reason"></p>
-          <p class="muted">A human must supply the missing information before the case can continue.</p>
-        </div>
-
-        <div id="determinations-card" class="card" hidden>
-          <div class="card-head">
-            <h3>Determinations</h3>
-            <span class="muted small">Click a citation to read the rule.</span>
-          </div>
-          <div id="determinations"></div>
-          <div id="rule-detail" class="rule-detail" hidden></div>
-        </div>
-
-        <div id="gate-panel" class="card gate" hidden></div>
-
-        <div class="card log-card">
-          <div class="card-head">
-            <h3>Audit log</h3>
-            <button type="button" id="verify-log" class="ghost">Verify log</button>
-          </div>
-          <p id="verify-result" class="muted small"></p>
-          <div id="audit-entries" class="audit"></div>
-        </div>
-      </section>
+      <a class="scroll-cue" href="#how"><span>Scroll to explore</span><span class="line" aria-hidden="true"></span></a>
     </section>
 
-    <section id="training-page" class="page" role="tabpanel" aria-labelledby="tab-training" hidden>
-      <div class="intro">
-        <h2>Train on the rules</h2>
-        <p class="muted">
-          Learn a rule, then practise on a made-up case. The Tutor checks what you would look at
-          and what you would escalate, and shows the rule behind the answer.
-        </p>
-      </div>
-
-      <div class="training-top">
-        <div class="card progress-card">
-          <h3>Progress</h3>
-          <div class="progress" role="progressbar" aria-label="Overall training progress" aria-valuemin="0" aria-valuemax="100">
-            <div id="progress-fill" class="progress-fill"></div>
+    <section class="section intro" aria-label="The firm in brief">
+      <div class="container intro-grid">
+        <div class="reveal">
+          <p class="kicker">The firm</p>
+          <h2 class="section-title">Compliance that reads like <em>evidence</em>, not a guess.</h2>
+          <p class="section-lede">Every case is broken into questions, matched to an illustrative rule in one of ten jurisdictions, and checked against four gates before a human sees it. The audit log records what happened, in order, with hashes.</p>
+        </div>
+        <div class="intro-aside reveal reveal-1">
+          <p class="intro-note">&ldquo;The agent can draft. The agent can cite. It cannot release pay.&rdquo;</p>
+          <div class="intro-stats">
+            <div class="intro-stat"><b>3</b><span>specialist agents</span></div>
+            <div class="intro-stat"><b>10</b><span>supported jurisdictions</span></div>
+            <div class="intro-stat"><b>14s</b><span>progressive agent run</span></div>
+            <div class="intro-stat"><b>100%</b><span>human-approved pay changes</span></div>
           </div>
-          <p id="progress-text" class="muted small">Loading progress.</p>
-        </div>
-        <div class="card note-card">
-          <h3>How to practise</h3>
-          <p class="muted">
-            Name the checks you would do first, in order, and say what you would hand to a human.
-            The Tutor looks for the key checks, not exact wording.
-          </p>
         </div>
       </div>
+    </section>
 
-      <div class="card">
-        <h3>Lessons</h3>
-        <div id="lessons" class="lessons"></div>
+    <section class="section purpose-section" id="purpose" aria-labelledby="purpose-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">What AIPCI is for</p>
+          <h2 class="section-title" id="purpose-title">Make payroll compliance <em>explainable.</em></h2>
+          <p class="section-lede">AIPCI is a research prototype for one narrow job: turn a payroll anomaly into a precise compliance question, attach a cited rule, and stop before pay changes. It is built to show its work, not to replace the person who signs it off.</p>
+        </div>
+
+        <div class="purpose-grid">
+          <article class="purpose-card reveal">
+            <p class="purpose-label">In plain language</p>
+            <h3>It reads the case, shows its working, and asks a person before touching pay.</h3>
+            <p>You describe what changed in a pay run. AIPCI separates the issue into payroll questions, finds the illustrative rule that matches, writes a short determination with the citation, and checks the answer against four gates. If anything is unclear or pay-affecting, it stops at a named human reviewer instead of guessing.</p>
+          </article>
+
+          <article class="purpose-card reveal reveal-1">
+            <p class="purpose-label">What it ought to do</p>
+            <ul class="purpose-list">
+              <li><strong>Ask precise questions.</strong> Turn a vague anomaly into a small set of payroll questions a reviewer can check.</li>
+              <li><strong>Cite the rule.</strong> Tie every answer to a named source, a version date, and a confidence level.</li>
+              <li><strong>Refuse to guess.</strong> Stop when the jurisdiction, classification, or rule is missing.</li>
+              <li><strong>Show the handoffs.</strong> Make each agent step visible, including the move to the human gate.</li>
+              <li><strong>Keep a record.</strong> Write the reasoning, reviewer, and decision into a hash-chained audit log.</li>
+            </ul>
+          </article>
+
+          <article class="purpose-card reveal reveal-2">
+            <p class="purpose-label">What it does not do</p>
+            <ul class="purpose-list is-muted">
+              <li>It does not calculate a final tax or net pay figure.</li>
+              <li>It does not give legal or tax advice.</li>
+              <li>It does not release a pay change without a named human decision.</li>
+              <li>It does not replace a qualified payroll professional or a current legal source.</li>
+            </ul>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="card practice-card">
-        <div class="card-head">
-          <h3>Practice case</h3>
-          <button type="button" id="next-case" class="ghost">Next case</button>
+    <section class="section section-soft" id="agents" aria-labelledby="agents-title">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="kicker">The team</p>
+          <h2 class="section-title" id="agents-title">Three agents. <em>Three handoffs.</em></h2>
+          <p class="section-lede">They work in sequence for about 6, 5 and 3 seconds, and each one leaves a trace. The handoff is visible. When the answer is uncertain, they escalate instead of inventing a rule.</p>
         </div>
-        <div id="practice-case" class="practice-case">
-          <p class="muted">Loading a practice case.</p>
+
+        <ol class="agent-grid">
+          <li class="agent-card reveal">
+            <span class="agent-num">01</span>
+            <h3>Issue Analyser <span>Intake</span></h3>
+            <p class="agent-timing"><b>6s</b> reads the case, then hands off to the Processor.</p>
+            <p>Breaks the anomaly into precise questions. It escalates when the jurisdiction or worker classification is missing.</p>
+            <ul>
+              <li>Reads the case and the context</li>
+              <li>Names what is missing</li>
+              <li>Stops before guessing</li>
+            </ul>
+          </li>
+          <li class="agent-card reveal reveal-1">
+            <span class="agent-num">02</span>
+            <h3>Processor <span>Matching</span></h3>
+            <p class="agent-timing"><b>5s</b> matches the jurisdiction, then hands off to the Validator.</p>
+            <p>Finds the matching rule, cites it, and drafts a determination. If no rule matches, it says so and blocks the case.</p>
+            <ul>
+              <li>Matches the rule store</li>
+              <li>Cites the source and version</li>
+              <li>Marks deterministic or interpretive</li>
+            </ul>
+          </li>
+          <li class="agent-card reveal reveal-2">
+            <span class="agent-num">03</span>
+            <h3>Validator <span>Gates</span></h3>
+            <p class="agent-timing"><b>3s</b> checks the answer, then hands off to the human gate.</p>
+            <p>Checks schema, citations, confidence, and the human gate. It never approves a pay change itself.</p>
+            <ul>
+              <li>Blocks unknown rule ids</li>
+              <li>Routes low confidence to review</li>
+              <li>Hands pay changes to a person</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">The workflow</p>
+          <h2 class="section-title" id="how-title">From case to <em>human decision.</em></h2>
+          <p class="section-lede">The run is deliberately paced. The Analyser takes about 6 seconds, the Processor 5, and the Validator 3. Each handoff is visible. Then the final output lands in front of a person, with the reasoning and citations attached.</p>
         </div>
 
-        <form id="practice-form" novalidate>
-          <label for="checks">What I would check first</label>
-          <textarea id="checks" rows="3" placeholder="e.g. Check gross pay against the contract, then check wage tax withholding."></textarea>
+        <ol class="flow-grid">
+          <li class="flow-step reveal">
+            <span class="flow-num">01</span>
+            <h3>Describe the case</h3>
+            <p>Pick an example or write what changed. Add the worker classification, the jurisdiction, and whether pay is affected.</p>
+          </li>
+          <li class="flow-step reveal reveal-1">
+            <span class="flow-num">02</span>
+            <h3>Agents run</h3>
+            <p>The Analyser, Processor, and Validator work in sequence for about 14 seconds. Each step is visible, each handoff is marked, and each step can stop the case.</p>
+          </li>
+          <li class="flow-step reveal reveal-2">
+            <span class="flow-num">03</span>
+            <h3>Human gate</h3>
+            <p>Anything that changes pay waits for a named reviewer. The reviewer approves or rejects, with a reason.</p>
+          </li>
+          <li class="flow-step reveal reveal-3">
+            <span class="flow-num">04</span>
+            <h3>Audit trail</h3>
+            <p>The decision, the reviewer, and the time go into a hash-chained log. Change one row and the chain breaks.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-          <label for="escalate">What I would escalate</label>
-          <textarea id="escalate" rows="2" placeholder="e.g. Any pension change goes to a specialist."></textarea>
+    <section class="stats-band" aria-label="Key figures">
+      <div class="container stats-grid">
+        <div class="stat reveal"><b>3</b><span>Agents in sequence</span></div>
+        <div class="stat reveal reveal-1"><b>10</b><span>Supported jurisdictions</span></div>
+        <div class="stat reveal reveal-2"><b>14s</b><span>Progressive run and handover</span></div>
+        <div class="stat reveal"><b>0</b><span>Pay changes without approval</span></div>
+      </div>
+    </section>
 
-          <button type="submit" class="primary" id="answer-button">Get feedback</button>
-        </form>
+    <section class="section workspace-section" id="workspace" aria-labelledby="workspace-title">
+      <div class="container">
+        <div class="workspace-head reveal">
+          <div>
+            <p class="kicker">The workspace</p>
+            <h2 class="section-title" id="workspace-title">Run the <em>case.</em></h2>
+          </div>
+          <p class="workspace-note">Runs fully in your browser. The human gate holds anything that changes pay.</p>
+        </div>
 
-        <div id="feedback" class="feedback" hidden></div>
+        <div class="workspace-shell reveal reveal-1">
+          <div class="workspace-bar">
+            <div class="tabs" role="tablist" aria-label="Workspace sections">
+              <button class="tab is-active" id="tab-workflow" role="tab" aria-selected="true" aria-controls="workflow-page" data-tab="workflow">Workflow</button>
+              <button class="tab" id="tab-training" role="tab" aria-selected="false" aria-controls="training-page" data-tab="training">Training</button>
+            </div>
+            <span class="workspace-status"><span class="status-dot" aria-hidden="true"></span> Offline ready</span>
+          </div>
+
+          <section id="workflow-page" class="page" role="tabpanel" aria-labelledby="tab-workflow">
+            <div class="workflow-lead workflow-lead-row">
+              <div>
+                <h3>Investigate a payroll case</h3>
+                <p>Describe what changed. Three agents run for about 14 seconds, hand off visibly, then give you the final output and the human gate.</p>
+              </div>
+              <button class="ghost small" type="button" data-guide-open>How to use this page</button>
+            </div>
+
+            <div class="workflow-top">
+              <form id="case-form" class="card" novalidate>
+                <h3>Case details</h3>
+
+                <label for="example">Example case</label>
+                <select id="example">
+                  <option value="clean" selected>Clean case (stops at the gate)</option>
+                  <option value="missing">Missing jurisdiction (escalation)</option>
+                  <option value="low">Low confidence (contractor)</option>
+                  <option value="norule">Unsupported topic (no rule found)</option>
+                </select>
+
+                <label for="anomaly">Anomaly description</label>
+                <textarea id="anomaly" rows="4" required>Gross pay changed for one employee after a mid-month contract change. Net pay rose more than expected.</textarea>
+
+                <div class="form-row">
+                  <div>
+                    <label for="classification">Worker classification</label>
+                    <select id="classification">
+                      <option value="Employee" selected>Employee</option>
+                      <option value="Contractor">Contractor</option>
+                      <option value="Director">Director</option>
+                      <option value="Unclear">Unclear</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="jurisdiction">Jurisdiction</label>
+                    <select id="jurisdiction">
+                      <option value="Netherlands" selected>Netherlands</option>
+                      <option value="Belgium">Belgium</option>
+                      <option value="Germany">Germany</option>
+                      <option value="France">France</option>
+                      <option value="Ireland">Ireland</option>
+                      <option value="Italy">Italy</option>
+                      <option value="Spain">Spain</option>
+                      <option value="Poland">Poland</option>
+                      <option value="Sweden">Sweden</option>
+                      <option value="United Kingdom">United Kingdom</option>
+                      <option value="">Not sure</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label class="check">
+                  <input type="checkbox" id="changes-pay" checked>
+                  <span>This case changes pay or worker classification</span>
+                </label>
+
+                <button type="submit" class="primary" id="run-button">Run three agents (14s)</button>
+                <p class="muted small">Offline by default. Ten jurisdictions. A human makes the final call.</p>
+              </form>
+
+              <div class="card steps-card">
+                <div class="card-head">
+                  <h3>Agent pipeline</h3>
+                  <span class="run-state" id="run-state">Ready</span>
+                </div>
+                <ol class="steps" id="steps">
+                  <li data-step="analyser">
+                    <span class="dot" aria-hidden="true"></span>
+                    <div>
+                      <div class="step-head"><strong>Issue Analyser</strong><span class="step-time">6s</span></div>
+                      <p>Breaks the anomaly into precise questions.</p>
+                      <span class="handoff-badge">Handed to Processor</span>
+                    </div>
+                  </li>
+                  <li data-step="processor">
+                    <span class="dot" aria-hidden="true"></span>
+                    <div>
+                      <div class="step-head"><strong>Processor</strong><span class="step-time">5s</span></div>
+                      <p>Finds the rule and drafts a determination.</p>
+                      <span class="handoff-badge">Handed to Validator</span>
+                    </div>
+                  </li>
+                  <li data-step="validator">
+                    <span class="dot" aria-hidden="true"></span>
+                    <div>
+                      <div class="step-head"><strong>Validator</strong><span class="step-time">3s</span></div>
+                      <p>Checks the citation, confidence, and gates.</p>
+                      <span class="handoff-badge">Handed to human gate</span>
+                    </div>
+                  </li>
+                  <li data-step="gate">
+                    <span class="dot" aria-hidden="true"></span>
+                    <div>
+                      <div class="step-head"><strong>Human gate</strong><span class="step-time">Human</span></div>
+                      <p>Hands the decision to a named reviewer.</p>
+                      <span class="handoff-badge">Waiting for a named reviewer</span>
+                    </div>
+                  </li>
+                </ol>
+
+                <div class="run-progress" role="progressbar" aria-label="Agent run progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="run-progress-fill" id="run-progress"></div>
+                </div>
+                <p class="run-status" id="run-status">Ready when you are.</p>
+              </div>
+            </div>
+
+            <section id="result" class="result" hidden>
+              <div id="status-banner" class="status is-neutral" role="status"></div>
+
+              <div id="escalation" class="card" hidden>
+                <h3>Escalation</h3>
+                <p id="escalation-reason"></p>
+                <p class="muted">A human must supply the missing information before the case can continue.</p>
+              </div>
+
+              <div id="determinations-card" class="card" hidden>
+                <div class="card-head">
+                  <h3>Determinations</h3>
+                  <span class="muted small">Click a citation to read the rule.</span>
+                </div>
+                <div id="determinations"></div>
+                <div id="rule-detail" class="rule-detail" hidden></div>
+              </div>
+
+              <div id="gate-panel" class="card gate" hidden></div>
+
+              <div class="card log-card">
+                <div class="card-head">
+                  <h3>Audit log</h3>
+                  <button type="button" id="verify-log" class="ghost">Verify log</button>
+                </div>
+                <p id="verify-result" class="muted small"></p>
+                <div id="audit-entries" class="audit"></div>
+              </div>
+            </section>
+          </section>
+
+          <section id="training-page" class="page" role="tabpanel" aria-labelledby="tab-training" hidden>
+            <div class="workflow-lead">
+              <h3>Train on the rules</h3>
+              <p>Learn a rule, then practise on a made-up case. The Tutor checks what you would look at and what you would escalate.</p>
+            </div>
+
+            <div class="training-top">
+              <div class="card progress-card">
+                <h3>Progress</h3>
+                <div class="progress" role="progressbar" aria-label="Overall training progress" aria-valuemin="0" aria-valuemax="100">
+                  <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <p id="progress-text" class="muted small">Loading progress.</p>
+              </div>
+              <div class="card note-card">
+                <h3>How to practise</h3>
+                <p class="muted">Name the checks you would do first, in order, and say what you would hand to a human. The Tutor looks for the key checks, not exact wording.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Lessons</h3>
+              <div id="lessons" class="lessons"></div>
+            </div>
+
+            <div class="card practice-card">
+              <div class="card-head">
+                <h3>Practice case</h3>
+                <button type="button" id="next-case" class="ghost">Next case</button>
+              </div>
+              <div id="practice-case" class="practice-case">
+                <p class="muted">Loading a practice case.</p>
+              </div>
+
+              <form id="practice-form" novalidate>
+                <label for="checks">What I would check first</label>
+                <textarea id="checks" rows="3" placeholder="e.g. Check gross pay against the contract, then check wage tax withholding."></textarea>
+
+                <label for="escalate">What I would escalate</label>
+                <textarea id="escalate" rows="2" placeholder="e.g. Any pension change goes to a specialist."></textarea>
+
+                <button type="submit" class="primary" id="answer-button">Get feedback</button>
+              </form>
+
+              <div id="feedback" class="feedback" hidden></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="sources" aria-labelledby="sources-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">Official sources</p>
+          <h2 class="section-title" id="sources-title">Free references, <em>not guesses.</em></h2>
+          <p class="section-lede">AIPCI keeps a small registry of free, authoritative references. The Dutch payroll sources are Belastingdienst publications and government open data. Nmbrs and Deel links are documentation only: this prototype does not call their payroll APIs, submit a run, or scrape Google.</p>
+        </div>
+
+        <div class="sources-grid">
+          <article class="source-card reveal">
+            <span class="source-tag">Official Dutch source</span>
+            <h3>Belastingdienst payroll tax rates 2026</h3>
+            <p>Official rates, amounts, and percentages for wage tax and national insurance contributions.</p>
+            <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/most-important-rates-amounts-percentages-2026" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal reveal-1">
+            <span class="source-tag">Official Dutch source</span>
+            <h3>Table 1: wage tax brackets 2026</h3>
+            <p>The bracket structure and rate composition for employees below and above state pension age.</p>
+            <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/table-1-brackets-wage-tax-national-insurance-contributions-2026" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal reveal-2">
+            <span class="source-tag">Official Dutch source</span>
+            <h3>Payroll tax data specification 2026</h3>
+            <p>The Belastingdienst data specification for software developers filing payroll tax returns.</p>
+            <a href="https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf" target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal">
+            <span class="source-tag">Open government data</span>
+            <h3>Belastingdienst open data</h3>
+            <p>Published statistics and open data sets, including payroll tax and collection information.</p>
+            <a href="https://www.belastingdienst.nl/opendata" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal reveal-1">
+            <span class="source-tag">Open government data</span>
+            <h3>data.overheid.nl</h3>
+            <p>The Dutch government open data portal. Free to search, with no API key for public data sets.</p>
+            <a href="https://data.overheid.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal reveal-2">
+            <span class="source-tag">Official Dutch source</span>
+            <h3>UWV employer information</h3>
+            <p>Official guidance on employee insurance, benefits, and employer obligations in the Netherlands.</p>
+            <a href="https://www.uwv.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal">
+            <span class="source-tag">Integration reference</span>
+            <h3>Nmbrs REST API documentation</h3>
+            <p>OAuth 2.0 documentation for a future read-only payroll connector. Not connected in this build.</p>
+            <a href="https://developer.payroll.nmbrs.com/docs" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <article class="source-card reveal reveal-1">
+            <span class="source-tag">Integration reference</span>
+            <h3>Deel API documentation</h3>
+            <p>Authentication and Global Payroll API references for a future read-only connector. Not connected in this build.</p>
+            <a href="https://developer.deel.com/api/authentication" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a>
+          </article>
+        </div>
+
+        <div class="sources-note reveal">
+          <strong>Connection policy</strong>
+          <p>Official sources only. Free to access. Read and draft only. No live payroll submission, no Google scraping, and no credentials stored in the repository.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section" aria-labelledby="cta-title">
+      <div class="container reveal">
+        <p class="kicker">Start here</p>
+        <h2 class="cta-title" id="cta-title">Ready to review <em>a case?</em></h2>
+        <p class="cta-sub">Open the workspace, pick an example, and watch the agents hand over to the human gate.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="#workspace" data-tab-target="workflow">Run a case <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-ghost-dark" href="#workspace" data-tab-target="training">Open training</a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <p>
-      AIPCI is a prototype for a final year thesis. All data is synthetic. Rules are illustrative
-      and must be verified before use. A human makes every pay decision.
-    </p>
-    <button type="button" id="reset-demo" class="ghost small">Reset demo data</button>
-    <p class="muted small">Demo data is stored in this browser only.</p>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="AIPCI home">
+            <span class="brand-mark" aria-hidden="true"><span></span></span>
+            <span class="brand-copy">
+              <span class="brand-name">AIPCI</span>
+              <span class="brand-sub">Payroll compliance</span>
+            </span>
+          </a>
+          <p>AI payroll compliance for ten jurisdictions, with three agents, four gates, and a human decision.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#purpose">Purpose</a>
+          <a href="#how-to" data-guide-open>How to use</a>
+          <a href="#workspace" data-tab-target="workflow">Workspace</a>
+          <a href="#workspace" data-tab-target="training">Training</a>
+        </div>
+        <div class="footer-col">
+          <h4>System</h4>
+          <a href="#how">How it works</a>
+          <a href="#agents">Agents</a>
+          <a href="#sources">Sources</a>
+          <a href="#workspace" data-tab-target="workflow">Human gate</a>
+          <a href="#workspace" data-tab-target="workflow">Audit log</a>
+        </div>
+        <div class="footer-col">
+          <h4>Code</h4>
+          <a href="https://github.com/Mimi-obodo/aipci-web" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/Mimi-obodo/aipci-web#readme" target="_blank" rel="noreferrer">README</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>&copy; 2026 AIPCI &middot; Academic prototype &middot; Illustrative rules, human-approved pay decisions.</span>
+        <div class="footer-legal-actions">
+          <button type="button" id="reset-demo" class="link-button">Reset demo data</button>
+          <span class="footer-muted">Data stays in this browser.</span>
+        </div>
+      </div>
+    </div>
   </footer>
+
+  <div class="guide-overlay" id="how-to" aria-hidden="true">
+    <div class="guide-backdrop" data-guide-close></div>
+    <section class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1">
+      <div class="guide-head">
+        <div>
+          <p class="kicker">How to use AIPCI</p>
+          <h2 id="guide-title">A guided run, <em>step by step.</em></h2>
+        </div>
+        <button class="guide-close" type="button" data-guide-close aria-label="Close guide">Close</button>
+      </div>
+
+      <p class="guide-lede">This is a single-page workspace. The guide opens in its own window over the page, so you can read it without losing the case you are working on.</p>
+
+      <div class="guide-grid">
+        <article class="guide-step">
+          <span class="guide-num">01</span>
+          <h3>Pick a case</h3>
+          <p>Use a prepared example or describe the anomaly. Choose the worker classification and one of the ten jurisdictions. Tick whether the case changes pay.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-num">02</span>
+          <h3>Watch the handoffs</h3>
+          <p>The Issue Analyser runs for 6 seconds, the Processor for 5, and the Validator for 3. Each card shows when it hands the case to the next agent.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-num">03</span>
+          <h3>Read the final output</h3>
+          <p>The result shows the status, the determinations, the confidence, and the cited rules. Click a citation to read the illustrative rule behind it.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-num">04</span>
+          <h3>Use the human gate</h3>
+          <p>If the case changes pay, the gate stays open. Enter a reviewer name and a reason, then approve or reject. The decision is written to the audit log.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-num">05</span>
+          <h3>Verify the log</h3>
+          <p>Press Verify log. AIPCI recomputes the hash chain. If one entry changed, the chain breaks and the page tells you which entry failed.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-num">06</span>
+          <h3>Practise in Training</h3>
+          <p>Open the Training tab to learn a rule and answer a practice case. The Tutor checks the checks you named and what you would escalate.</p>
+        </article>
+      </div>
+
+      <div class="guide-note">
+        <strong>What to expect</strong>
+        <p>The run is deliberately slow so the work is visible. The rules are illustrative samples for ten jurisdictions, not current legal advice. A qualified human remains responsible for every pay decision.</p>
+        <p><strong>Jurisdictions:</strong> Netherlands, Belgium, Germany, France, Ireland, Italy, Spain, Poland, Sweden, United Kingdom.</p>
+      </div>
+    </section>
+  </div>
 
   <script src="config.js" defer></script>
   <script src="engine.js" defer></script>

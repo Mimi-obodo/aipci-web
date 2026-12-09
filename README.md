@@ -1,14 +1,17 @@
 # AIPCI: AI Payroll Compliance Investigator
 
 A prototype web app for a final year thesis. It shows three payroll agents and a
-human gate working on a synthetic Dutch payroll case, and it teaches the rules in
-a short training area.
-
-> Synthetic test data. Prototype. Not tax advice. A human makes every pay decision.
+human gate working on synthetic payroll cases across ten jurisdictions, and it
+teaches the rules in a short training area. The agents run progressively for about
+6, 5 and 3 seconds, with a visible handoff before the final output.
 
 The FastAPI app runs fully offline with no API key. When an Anthropic key is set,
 the agents call the Anthropic API and fall back to their offline behaviour if a
 call fails. The static build is offline by default.
+
+It is a research prototype with illustrative rules, not tax advice. A qualified
+human makes every pay decision. It does not calculate final pay, submit a live
+payroll run, or replace a current legal source.
 
 ## Live GitHub Pages version
 
@@ -20,7 +23,8 @@ It runs entirely in the browser. The three agents, the validator gates, the huma
 gate, the hash-chained audit log and the Tutor are implemented in
 `docs/engine.js`. Audit entries, gate decisions and training progress are stored
 in this browser's `localStorage`, so each visitor has a private demo. Use
-"Reset demo data" to clear it.
+"Reset demo data" to clear it. The page includes a built-in guide, a purpose
+section, and a registry of free official sources.
 
 The FastAPI server below is the reference implementation and the one the Python
 tests cover. GitHub Pages cannot run Python, so the static build is what makes
@@ -50,10 +54,28 @@ GitHub Pages serves the `docs/` folder on the `main` branch. Edit files in
 `docs/`, commit, and push. Pages rebuilds automatically. The Python app in
 `backend/` is not part of the Pages build.
 
+## Official sources and connection policy
+
+The public app links to free official references instead of scraping Google or
+calling live payroll systems. The source registry includes:
+
+- Belastingdienst payroll tax rates and wage tax brackets for 2026.
+- The Belastingdienst payroll tax data specification for software developers.
+- Belastingdienst open data and the Dutch government open data portal.
+- UWV employer information.
+- Nmbrs REST API and Deel API authentication documentation as read-only
+  integration references.
+
+The current connection policy is read and draft only. There is no live payroll
+submission, no Google scraping, and no credential stored in the repository. Nmbrs
+and Deel are not connected in this build. A future connector must use environment
+variables or a secret manager, not committed files.
+
 ## What it does
 
-- **Issue Analyser** breaks a payroll anomaly into precise questions. It escalates
-  instead of guessing when the jurisdiction or worker classification is missing.
+- **Issue Analyser** breaks a payroll anomaly into precise questions across ten
+  jurisdictions. It escalates instead of guessing when the jurisdiction or worker
+  classification is missing or unsupported.
 - **Processor** finds the matching rule, cites it, and drafts a determination. It
   marks each step as deterministic or interpretive. If no rule matches, it returns
   "no rule found" and the case is blocked.
@@ -131,8 +153,10 @@ The tests cover the required behaviour:
 - A low-confidence case is routed to human review.
 - The gate blocks a pay-affecting case until a human approves.
 - The audit hash chain verifies, and a changed row is detected.
-- The Issue Analyser escalates when the jurisdiction is missing.
-- The Processor returns "no rule found" for an unmatched question.
+- The Issue Analyser escalates when the jurisdiction is missing or unsupported.
+- The Issue Analyser supports all ten listed jurisdictions.
+- The Processor filters rules by jurisdiction and returns "no rule found" for an
+  unmatched question.
 
 ## API routes
 
@@ -198,9 +222,11 @@ aipci-web/
 
 ## Rules and data
 
-- `rules/nl_rules_v1.json` holds the illustrative rule store. Each rule has an id,
-  a topic, text, a source reference, a version date and a status of
-  `illustrative, verify before use`.
+- `rules/nl_rules_v1.json` holds the illustrative rule store for ten
+  jurisdictions. The filename is retained for compatibility. Each rule has an id,
+  a topic, text, a source reference, a version date, a jurisdiction and a status
+  of `illustrative, verify before use`.
+- The store version is `aipci-multi-rules-v1` and contains 33 sample rules.
 - Figures are placeholders such as `[bracket rate, to verify]`. Do not treat them
   as real tax percentages or thresholds.
 - All cases are synthetic. Do not enter real personal data.
@@ -223,11 +249,15 @@ aipci-web/
 ## Acceptance checklist
 
 - [x] The app runs with no API key.
-- [x] The Workflow tab runs a case through all three agents.
+- [x] The Workflow tab runs a case through all three agents in about 14 seconds.
+- [x] Agent one runs for 6 seconds, agent two for 5, and agent three for 3.
 - [x] A case stops at the human gate.
 - [x] Nothing changes pay without explicit human approval.
 - [x] The log verifies, and a changed row is detected.
 - [x] The Training tab produces a case, accepts an answer and gives feedback.
+- [x] The app supports ten jurisdictions and filters rules by jurisdiction.
+- [x] The Sources section links to free official Dutch references.
+- [x] There are no live payroll writes or Google scraping.
 - [x] The static build runs from `docs/` with no server.
 - [x] The static engine passes its smoke test (`node scripts/static_smoke.mjs`).
 - [x] GitHub Pages serves the static build from `/docs`.

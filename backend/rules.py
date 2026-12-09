@@ -54,6 +54,7 @@ class RuleStore:
         self.version: str = data.get("version", "unknown")
         self.version_date: str = data.get("version_date", "")
         self.status: str = data.get("status", "illustrative")
+        self.jurisdictions: list[str] = list(data.get("jurisdictions", []))
 
     @classmethod
     def load(cls, path: str) -> "RuleStore":
@@ -68,15 +69,26 @@ class RuleStore:
             "version": self.version,
             "version_date": self.version_date,
             "status": self.status,
+            "jurisdictions": self.jurisdictions,
             "rules": self.rules,
         }
 
-    def match(self, topic: str, question: str, limit: int = 2) -> list[dict[str, Any]]:
+    def match(
+        self,
+        topic: str,
+        question: str,
+        jurisdiction: str | None = None,
+        limit: int = 2,
+    ) -> list[dict[str, Any]]:
         topic_norm = (topic or "").strip().lower()
         text = (question or "").lower()
+        selected = (jurisdiction or "").strip().lower()
         scored: list[tuple[int, int, dict[str, Any]]] = []
         for order, rule in enumerate(self.rules):
             if (rule.get("topic") or "").strip().lower() != topic_norm:
+                continue
+            rule_jurisdiction = str(rule.get("jurisdiction") or "All").strip().lower()
+            if selected and rule_jurisdiction != "all" and rule_jurisdiction != selected:
                 continue
             keywords = [str(word).lower() for word in rule.get("keywords", [])]
             score = sum(1 for word in keywords if word and word in text)

@@ -9,12 +9,18 @@ def test_home_page_is_served(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "AI Payroll Compliance Investigator" in response.text
-    assert "Synthetic test data" in response.text
+    assert "Payroll decisions" in response.text
+    assert "How to use" in response.text
+    assert "Official sources" in response.text
+    assert "Deel API documentation" in response.text
+    assert "Synthetic test data" not in response.text
 
 
 def test_rules_endpoint_exposes_illustrative_status(client):
     data = client.get("/api/rules").json()
     assert data["rules"]
+    assert len(data["jurisdictions"]) == 10
+    assert "Belgium" in data["jurisdictions"]
     assert all(rule["status"].startswith("illustrative") for rule in data["rules"])
 
 

@@ -47,7 +47,34 @@
       "A pay-affecting determination stops at the human gate before anything is released.",
   };
 
-  var NETHERLANDS = new Set(["netherlands", "nederland", "nl", "the netherlands", "holland"]);
+  var SUPPORTED_JURISDICTIONS = {
+    netherlands: "Netherlands",
+    nederland: "Netherlands",
+    nl: "Netherlands",
+    "the netherlands": "Netherlands",
+    holland: "Netherlands",
+    belgium: "Belgium",
+    be: "Belgium",
+    germany: "Germany",
+    de: "Germany",
+    france: "France",
+    fr: "France",
+    ireland: "Ireland",
+    ie: "Ireland",
+    italy: "Italy",
+    it: "Italy",
+    spain: "Spain",
+    es: "Spain",
+    poland: "Poland",
+    pl: "Poland",
+    sweden: "Sweden",
+    se: "Sweden",
+    "united kingdom": "United Kingdom",
+    uk: "United Kingdom",
+    "great britain": "United Kingdom",
+    gb: "United Kingdom",
+  };
+  var SUPPORTED_JURISDICTION_NAMES = Array.from(new Set(Object.values(SUPPORTED_JURISDICTIONS)));
   var UNRESOLVED_CLASSIFICATIONS = new Set(["", "unclear", "unknown", "indeterminate", "missing", "not sure"]);
   var PAY_AFFECTING_CLASSIFICATIONS = new Set([
     "contractor",
@@ -329,17 +356,29 @@
       version: RULES.version,
       version_date: RULES.version_date,
       status: RULES.status,
+      jurisdictions: RULES.jurisdictions || SUPPORTED_JURISDICTION_NAMES,
       rules: RULES.rules,
     };
   }
 
-  function matchRules(topic, question, limit) {
+  function canonicalJurisdiction(value) {
+    return SUPPORTED_JURISDICTIONS[String(value || "").trim().toLowerCase()] || null;
+  }
+
+  function supportedJurisdictionText() {
+    return SUPPORTED_JURISDICTION_NAMES.join(", ");
+  }
+
+  function matchRules(topic, question, jurisdiction, limit) {
     var max = limit || 2;
     var topicNorm = String(topic || "").trim().toLowerCase();
     var text = String(question || "").toLowerCase();
+    var selected = String(jurisdiction || "").trim().toLowerCase();
     var scored = [];
     (RULES.rules || []).forEach(function (rule, order) {
       if (String(rule.topic || "").trim().toLowerCase() !== topicNorm) return;
+      var ruleJurisdiction = String(rule.jurisdiction || "All").trim().toLowerCase();
+      if (selected && ruleJurisdiction !== "all" && ruleJurisdiction !== selected) return;
       var keywords = (rule.keywords || []).map(function (word) {
         return String(word).toLowerCase();
       });
@@ -467,13 +506,14 @@
     }
   }
 
-  async function askAnalyserModel(anomaly, classification) {
+  async function askAnalyserModel(anomaly, classification, jurisdiction) {
     var prompt =
-      "Split this Dutch payroll anomaly into separate questions. Return JSON only, " +
+      "Split this payroll anomaly into separate questions. Return JSON only, " +
       'as {"questions": [{"topic": "wage tax|pension|GDPR", "question": "...", ' +
       '"kind": "deterministic|interpretive"}]}. Use at most three questions. ' +
       "Mark arithmetic as deterministic and judgement as interpretive.\n\n" +
-      "Anomaly: " + anomaly + "\nWorker classification: " + classification;
+      "Jurisdiction: " + jurisdiction + "\nAnomaly: " + anomaly +
+      "\nWorker classification: " + classification;
     var text = await workerGenerate("Issue Analyser", prompt);
     if (!text) return null;
     var data = extractJson(text);
@@ -602,10 +642,10 @@
           "rules apply, so this case cannot continue."
       );
     }
-    if (!NETHERLANDS.has(jurisdictionText.toLowerCase())) {
+    if (!canonicalJurisdiction(jurisdictionText)) {
       return escalate(
-        "Jurisdiction '" + jurisdictionText + "' is not resolved to the Netherlands. " +
-          "The rules in this prototype only cover the Netherlands."
+        "Jurisdiction '" + jurisdictionText + "' is not in the 10-country rule set. " +
+          "Supported jurisdictions: " + supportedJurisdictionText() + "."
       );
     }
     if (UNRESOLVED_CLASSIFICATIONS.has(classificationText.toLowerCase())) {
@@ -618,7 +658,7 @@
       return escalate("The anomaly description is empty. Describe what changed in the pay run.");
     }
 
-    var generated = await askAnalyserModel(anomalyText, classificationText);
+    var generated = await askAnalyserModel(anomalyText, classificationText, jurisdictionText);
     if (generated) {
       return {
         agent: "Issue Analyser",
@@ -654,7 +694,7 @@
     };
   }
 
-  async function processQuestions(questions) {
+  async function processQuestions(questions, jurisdiction) {
     var determinations = [];
     var usedModel = false;
 
@@ -663,7 +703,7 @@
       var topic = String(question.topic || "").trim();
       var promptText = String(question.question || "").trim();
       var requestedKind = String(question.kind || "interpretive").trim().toLowerCase();
-      var matches = matchRules(topic, promptText);
+      var matches = matchRules(topic, promptText, jurisdiction);
 
       if (!matches.length) {
         determinations.push(noRuleDetermination(topic, promptText, requestedKind));
@@ -682,8 +722,12 @@
           ? "deterministic"
           : "interpretive";
       var confidence =
-        RULE_CONFIDENCE[primary.id] === undefined ? 0.75 : RULE_CONFIDENCE[primary.id];
-      var answer = ANSWERS[primary.id] || primary.text || "";
+        primary.confidence !== undefined
+          ? Number(primary.confidence)
+          : RULE_CONFIDENCE[primary.id] === undefined
+          ? 0.75
+          : RULE_CONFIDENCE[primary.id];
+      var answer = primary.answer || ANSWERS[primary.id] || primary.text || "";
 
       if (kind === "interpretive") {
         var drafted = await askProcessorModel(promptText, primary);
@@ -920,6 +964,8 @@
 
     var caseId = "case_" + randomHex(5);
     var createdAt = new Date().toISOString();
+    var requestedJurisdiction =
+      input && input.jurisdiction !== undefined ? String(input.jurisdiction) : "Netherlands";
     var caseInput = {
       anomaly_description: String(
         input && input.anomaly_description !== undefined ? input.anomaly_description : ""
@@ -928,8 +974,7 @@
         input && input.worker_classification !== undefined
           ? String(input.worker_classification)
           : "Employee",
-      jurisdiction:
-        input && input.jurisdiction !== undefined ? String(input.jurisdiction) : "Netherlands",
+      jurisdiction: canonicalJurisdiction(requestedJurisdiction) || requestedJurisdiction,
       changes_pay: !(input && input.changes_pay === false),
     };
 
@@ -965,7 +1010,7 @@
       return decorate(state, trail);
     }
 
-    var processorOut = await processQuestions(analyserOut.questions);
+    var processorOut = await processQuestions(analyserOut.questions, caseInput.jurisdiction);
     for (var index = 0; index < processorOut.determinations.length; index += 1) {
       var determination = processorOut.determinations[index];
       await appendAudit(state, {

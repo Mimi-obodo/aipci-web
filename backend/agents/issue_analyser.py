@@ -4,7 +4,35 @@ from typing import Any
 
 from backend.llm import LLMClient
 
-NETHERLANDS = {"netherlands", "nederland", "nl", "the netherlands", "holland"}
+SUPPORTED_JURISDICTIONS = {
+    "netherlands": "Netherlands",
+    "nederland": "Netherlands",
+    "nl": "Netherlands",
+    "the netherlands": "Netherlands",
+    "holland": "Netherlands",
+    "belgium": "Belgium",
+    "be": "Belgium",
+    "germany": "Germany",
+    "de": "Germany",
+    "france": "France",
+    "fr": "France",
+    "ireland": "Ireland",
+    "ie": "Ireland",
+    "italy": "Italy",
+    "it": "Italy",
+    "spain": "Spain",
+    "es": "Spain",
+    "poland": "Poland",
+    "pl": "Poland",
+    "sweden": "Sweden",
+    "se": "Sweden",
+    "united kingdom": "United Kingdom",
+    "uk": "United Kingdom",
+    "great britain": "United Kingdom",
+    "gb": "United Kingdom",
+}
+
+SUPPORTED_JURISDICTION_NAMES = list(dict.fromkeys(SUPPORTED_JURISDICTIONS.values()))
 
 UNRESOLVED_CLASSIFICATIONS = {
     "",
@@ -38,10 +66,11 @@ class IssueAnalyser:
                 "Missing jurisdiction. The country decides which wage tax and pension "
                 "rules apply, so this case cannot continue."
             )
-        if jurisdiction_text.lower() not in NETHERLANDS:
+        if jurisdiction_text.lower() not in SUPPORTED_JURISDICTIONS:
+            supported = ", ".join(SUPPORTED_JURISDICTION_NAMES)
             return self._escalate(
-                f"Jurisdiction '{jurisdiction_text}' is not resolved to the Netherlands. "
-                "The rules in this prototype only cover the Netherlands."
+                f"Jurisdiction '{jurisdiction_text}' is not in the 10-country rule set. "
+                f"Supported jurisdictions: {supported}."
             )
         if classification_text.lower() in UNRESOLVED_CLASSIFICATIONS:
             return self._escalate(
@@ -54,7 +83,7 @@ class IssueAnalyser:
             )
 
         if self.llm is not None and self.llm.available:
-            generated = self._ask_model(anomaly_text, classification_text)
+            generated = self._ask_model(anomaly_text, classification_text, jurisdiction_text)
             if generated:
                 return {
                     "agent": "Issue Analyser",
@@ -74,13 +103,16 @@ class IssueAnalyser:
             "source": "offline mock",
         }
 
-    def _ask_model(self, anomaly: str, classification: str) -> list[dict[str, str]] | None:
+    def _ask_model(
+        self, anomaly: str, classification: str, jurisdiction: str
+    ) -> list[dict[str, str]] | None:
         prompt = (
-            "Split this Dutch payroll anomaly into separate questions. Return JSON only, "
+            "Split this payroll anomaly into separate questions. Return JSON only, "
             'as {"questions": [{"topic": "wage tax|pension|GDPR", "question": "...", '
             '"kind": "deterministic|interpretive"}]}. Use at most three questions. '
             "Mark arithmetic as deterministic and judgement as interpretive.\n\n"
-            f"Anomaly: {anomaly}\nWorker classification: {classification}"
+            f"Jurisdiction: {jurisdiction}\nAnomaly: {anomaly}\n"
+            f"Worker classification: {classification}"
         )
         data = self.llm.generate_json("Issue Analyser", prompt)
         if not isinstance(data, dict):

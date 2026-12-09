@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend.agents.issue_analyser import IssueAnalyser
+from backend.agents.issue_analyser import IssueAnalyser, SUPPORTED_JURISDICTIONS
 from backend.agents.processor import Processor
 from backend.agents.tutor import Tutor
 from backend.agents.validator import Validator
@@ -56,8 +56,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app = FastAPI(
         title="AIPCI",
         description=(
-            "AI Payroll Compliance Investigator prototype. Synthetic data only. "
-            "Not tax advice. A human makes every pay decision."
+            "AI Payroll Compliance Investigator prototype for ten jurisdictions. "
+            "Illustrative rules only. A human makes every pay decision."
         ),
         version="1.0.0",
     )
@@ -98,17 +98,20 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def create_case(request: CaseRequest) -> dict[str, Any]:
         case_id = "case_" + uuid.uuid4().hex[:10]
         created_at = now_iso()
+        jurisdiction = SUPPORTED_JURISDICTIONS.get(
+            request.jurisdiction.strip().lower(), request.jurisdiction
+        )
         case_input = {
             "anomaly_description": request.anomaly_description,
             "worker_classification": request.worker_classification,
-            "jurisdiction": request.jurisdiction,
+            "jurisdiction": jurisdiction,
             "changes_pay": request.changes_pay,
         }
 
         analyser_out = analyser.analyse(
             request.anomaly_description,
             request.worker_classification,
-            request.jurisdiction,
+            jurisdiction,
         )
         audit.append(
             case_id=case_id,
@@ -134,7 +137,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             _persist(trail)
             return _decorate(trail)
 
-        processor_out = processor.process(analyser_out["questions"])
+        processor_out = processor.process(analyser_out["questions"], jurisdiction)
         for determination in processor_out["determinations"]:
             audit.append(
                 case_id=case_id,

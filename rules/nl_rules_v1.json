@@ -1,9 +1,9 @@
 {
-  "version": "nl-rules-v1",
-  "jurisdiction": "Netherlands",
+  "version": "aipci-multi-rules-v1",
+  "jurisdiction": "Netherlands, Belgium, Germany, France, Ireland, Italy, Spain, Poland, Sweden, United Kingdom",
   "version_date": "2026-01-01",
   "status": "illustrative, verify before use",
-  "note": "Sample rules only. Figures are marked as placeholders. Do not use for real payroll decisions.",
+  "note": "Illustrative sample rules for ten jurisdictions. Figures and legal references are placeholders. Do not use for real payroll decisions.",
   "rules": [
     {
       "id": "WT-001",
@@ -13,7 +13,17 @@
       "version_date": "2026-01-01",
       "status": "illustrative, verify before use",
       "deterministic": true,
-      "keywords": ["wage tax", "loonheffing", "withheld", "withholding", "gross", "bracket", "band", "tax"]
+      "keywords": [
+        "wage tax",
+        "loonheffing",
+        "withheld",
+        "withholding",
+        "gross",
+        "bracket",
+        "band",
+        "tax"
+      ],
+      "jurisdiction": "Netherlands"
     },
     {
       "id": "WT-002",
@@ -23,7 +33,15 @@
       "version_date": "2026-01-01",
       "status": "illustrative, verify before use",
       "deterministic": true,
-      "keywords": ["tax credit", "payroll tax credit", "heffingskorting", "credit", "net pay", "reduces"]
+      "keywords": [
+        "tax credit",
+        "payroll tax credit",
+        "heffingskorting",
+        "credit",
+        "net pay",
+        "reduces"
+      ],
+      "jurisdiction": "Netherlands"
     },
     {
       "id": "WT-003",
@@ -33,7 +51,18 @@
       "version_date": "2026-01-01",
       "status": "illustrative, verify before use",
       "deterministic": false,
-      "keywords": ["classification", "worker", "contract", "contractor", "director", "self-employed", "zzp", "freelancer", "employee"]
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "director",
+        "self-employed",
+        "zzp",
+        "freelancer",
+        "employee"
+      ],
+      "jurisdiction": "Netherlands"
     },
     {
       "id": "PEN-001",
@@ -43,7 +72,16 @@
       "version_date": "2026-01-01",
       "status": "illustrative, verify before use",
       "deterministic": false,
-      "keywords": ["pension", "contribution", "sector", "scheme", "employee share", "employer share", "pensioen"]
+      "keywords": [
+        "pension",
+        "contribution",
+        "sector",
+        "scheme",
+        "employee share",
+        "employer share",
+        "pensioen"
+      ],
+      "jurisdiction": "Netherlands"
     },
     {
       "id": "GDPR-001",
@@ -53,7 +91,19 @@
       "version_date": "2026-01-01",
       "status": "illustrative, verify before use",
       "deterministic": false,
-      "keywords": ["gdpr", "personal data", "privacy", "data", "records", "minimise", "minimize", "bsn", "iban", "audit"]
+      "keywords": [
+        "gdpr",
+        "personal data",
+        "privacy",
+        "data",
+        "records",
+        "minimise",
+        "minimize",
+        "bsn",
+        "iban",
+        "audit"
+      ],
+      "jurisdiction": "All"
     },
     {
       "id": "GDPR-002",
@@ -63,7 +113,622 @@
       "version_date": "2026-01-01",
       "status": "illustrative, verify before use",
       "deterministic": false,
-      "keywords": ["automated", "human", "decision", "pay", "significant", "solely", "approval"]
+      "keywords": [
+        "automated",
+        "human",
+        "decision",
+        "pay",
+        "significant",
+        "solely",
+        "approval"
+      ],
+      "jurisdiction": "All"
+    },
+    {
+      "id": "BE-WT-001",
+      "jurisdiction": "Belgium",
+      "topic": "wage tax",
+      "text": "Belgian payroll withholding uses the applicable withholding scales and the worker's family and professional situation. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on Belgian Income Tax Code and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "Belgian payroll withholding uses the applicable withholding scales and the worker's family and professional situation. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "BE-WT-002",
+      "jurisdiction": "Belgium",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under Belgian employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on Belgian employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "BE-PEN-001",
+      "jurisdiction": "Belgium",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Belgium occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "DE-WT-001",
+      "jurisdiction": "Germany",
+      "topic": "wage tax",
+      "text": "German payroll withholding uses the electronic wage tax card, the tax class, and the applicable tariff bands. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on German Income Tax Act (EStG) and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "German payroll withholding uses the electronic wage tax card, the tax class, and the applicable tariff bands. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "DE-WT-002",
+      "jurisdiction": "Germany",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under German employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on German employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "DE-PEN-001",
+      "jurisdiction": "Germany",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Germany occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "FR-WT-001",
+      "jurisdiction": "France",
+      "topic": "wage tax",
+      "text": "French payroll withholding uses the applicable rate and the worker's personal situation. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on French General Tax Code (CGI) and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "French payroll withholding uses the applicable rate and the worker's personal situation. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "FR-WT-002",
+      "jurisdiction": "France",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under French employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on French employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "FR-PEN-001",
+      "jurisdiction": "France",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on France occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "IE-WT-001",
+      "jurisdiction": "Ireland",
+      "topic": "wage tax",
+      "text": "Irish PAYE withholding uses the employee's tax credits and the applicable rate bands. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on Irish Tax Consolidation Act and PAYE rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "Irish PAYE withholding uses the employee's tax credits and the applicable rate bands. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "IE-WT-002",
+      "jurisdiction": "Ireland",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under Irish employment classification and PAYE rules before any change.",
+      "source": "Illustrative sample based on Irish employment classification and PAYE rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "IE-PEN-001",
+      "jurisdiction": "Ireland",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Ireland occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "IT-WT-001",
+      "jurisdiction": "Italy",
+      "topic": "wage tax",
+      "text": "Italian payroll withholding uses the applicable IRPEF bands and deductions. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on Italian Income Tax Code (TUIR) and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "Italian payroll withholding uses the applicable IRPEF bands and deductions. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "IT-WT-002",
+      "jurisdiction": "Italy",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under Italian employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on Italian employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "IT-PEN-001",
+      "jurisdiction": "Italy",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Italy occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "ES-WT-001",
+      "jurisdiction": "Spain",
+      "topic": "wage tax",
+      "text": "Spanish payroll withholding uses the applicable IRPF bands and personal circumstances. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on Spanish Personal Income Tax Act and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "Spanish payroll withholding uses the applicable IRPF bands and personal circumstances. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "ES-WT-002",
+      "jurisdiction": "Spain",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under Spanish employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on Spanish employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "ES-PEN-001",
+      "jurisdiction": "Spain",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Spain occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "PL-WT-001",
+      "jurisdiction": "Poland",
+      "topic": "wage tax",
+      "text": "Polish payroll withholding uses the applicable PIT bands and reliefs. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on Polish Personal Income Tax Act and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "Polish payroll withholding uses the applicable PIT bands and reliefs. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "PL-WT-002",
+      "jurisdiction": "Poland",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under Polish employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on Polish employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "PL-PEN-001",
+      "jurisdiction": "Poland",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Poland occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "SE-WT-001",
+      "jurisdiction": "Sweden",
+      "topic": "wage tax",
+      "text": "Swedish payroll withholding uses the applicable tax table and the worker's situation. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on Swedish Income Tax Act and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "Swedish payroll withholding uses the applicable tax table and the worker's situation. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "SE-WT-002",
+      "jurisdiction": "Sweden",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under Swedish employment classification and payroll withholding rules before any change.",
+      "source": "Illustrative sample based on Swedish employment classification and payroll withholding rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "SE-PEN-001",
+      "jurisdiction": "Sweden",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on Sweden occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
+    },
+    {
+      "id": "UK-WT-001",
+      "jurisdiction": "United Kingdom",
+      "topic": "wage tax",
+      "text": "UK PAYE withholding uses the tax code, the personal allowance, and the applicable rate bands. The exact rate or band is [to verify].",
+      "source": "Illustrative sample based on UK Income Tax (Earnings and Pensions) Act and PAYE rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": true,
+      "confidence": 0.94,
+      "answer": "UK PAYE withholding uses the tax code, the personal allowance, and the applicable rate bands. Confirm the worker situation and the current rate before relying on the result. The exact amount remains [to verify], so this prototype does not calculate a final figure.",
+      "keywords": [
+        "wage tax",
+        "withheld",
+        "withholding",
+        "gross",
+        "scale",
+        "band",
+        "credit",
+        "net pay",
+        "tax"
+      ]
+    },
+    {
+      "id": "UK-WT-002",
+      "jurisdiction": "United Kingdom",
+      "topic": "wage tax",
+      "text": "The worker classification can change the withholding treatment. Confirm the contract and the facts under UK employment status and PAYE rules before any change.",
+      "source": "Illustrative sample based on UK employment status and PAYE rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.65,
+      "answer": "Classification changes how payroll withholding applies. Check the contract and the facts, then send the judgement to a qualified reviewer. This prototype does not decide status.",
+      "keywords": [
+        "classification",
+        "worker",
+        "contract",
+        "contractor",
+        "employee",
+        "director",
+        "self-employed",
+        "freelancer",
+        "status"
+      ]
+    },
+    {
+      "id": "UK-PEN-001",
+      "jurisdiction": "United Kingdom",
+      "topic": "pension",
+      "text": "Occupational pension contributions may apply and are usually split between employee and employer under the applicable scheme. The shares are [to verify].",
+      "source": "Illustrative sample based on United Kingdom occupational pension rules [to verify].",
+      "version_date": "2026-01-01",
+      "status": "illustrative, verify before use",
+      "deterministic": false,
+      "confidence": 0.6,
+      "answer": "Check whether an occupational pension scheme applies and how the contribution is split. The exact shares remain [to verify] and a human must confirm.",
+      "keywords": [
+        "pension",
+        "contribution",
+        "scheme",
+        "employee share",
+        "employer share",
+        "occupational"
+      ]
     }
+  ],
+  "jurisdictions": [
+    "Netherlands",
+    "Belgium",
+    "Germany",
+    "France",
+    "Ireland",
+    "Italy",
+    "Spain",
+    "Poland",
+    "Sweden",
+    "United Kingdom"
   ]
 }
