@@ -156,14 +156,13 @@ The Chat with BB page has two desks:
 - **Training side:** six flip cards, each with an ordered path and a "Show me a path" action.
 - **Dutch payroll desk:** a short-answer chat that cites Belastingdienst, Nmbrs, UWV, Deel and Akai sources with a retrieval date.
 
-The FastAPI backend exposes `POST /api/bb/chat`. With `ANTHROPIC_API_KEY` set it
-answers through the live language model. `ANTHROPIC_API_KEY` is used first. If you
-use another provider, set `BB_LLM_API_URL`, `BB_LLM_API_KEY`, and `BB_LLM_MODEL` to
-an OpenAI-style chat endpoint. When the question mentions Deel or Akai,
-it also fetches the official Deel changelog and developer documentation, plus the
-public Akai page, and passes that context to the model. The static GitHub Pages
-build cannot run Python, so it falls back to the local source registry in
-`docs/bb.js`.
+The FastAPI backend exposes `POST /api/bb/chat` and is AI-first when a provider is
+configured. `ANTHROPIC_API_KEY` is used first. If you use another provider, set
+`BB_LLM_API_URL`, `BB_LLM_API_KEY`, and `BB_LLM_MODEL`. BB passes the conversation
+history and approved source context to the model, then applies the privacy and
+human-handover guardrails. Without a provider, the offline source library is
+explicitly labelled as a fallback. GitHub Pages can use the same AI path through
+the optional Worker configured in `docs/config.js`; otherwise it remains offline.
 
 BB refuses individual pay decisions and personal identifiers. It never submits a
 payroll run and it does not store names, BSNs, IBANs, emails, or phone numbers.

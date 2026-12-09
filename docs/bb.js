@@ -421,7 +421,12 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           role: "Chat with BB",
-          prompt: "Answer this payroll process question briefly and safely: " + question,
+          prompt: "Answer the user's latest question as BB. Use the conversation history to understand follow-up questions. " +
+            "Use only the approved source context, say when the context is insufficient, and never make an individual pay decision.\n\n" +
+            "Approved source context: official Belastingdienst guidance, UWV guidance, Deel Global Payroll guidance, and Akai source notes. Retrieval date: " + RETRIEVAL_DATE + ".\n\n" +
+            "Conversation history:\n" + HISTORY.slice(-8).map(function (item) { return item.role + ": " + item.content; }).join("\n") +
+            "\n\nLatest question:\n" + question,
+          history: HISTORY.slice(-8),
         }),
       });
       if (!response.ok) return null;
@@ -504,7 +509,7 @@
     if (best) {
       addMessage("bb", best.answer, best.sources, { handover: best.handover });
       pushHistory("assistant", best.answer);
-      setSourceStatus("Local registry");
+      setSourceStatus("Offline fallback");
       return;
     }
 
@@ -514,7 +519,7 @@
       ["rates", "spec", "nmbrs", "deel_changelog"],
       { handover: true }
     );
-    setSourceStatus("Local registry");
+    setSourceStatus("Offline fallback");
   }
 
   function showPath(type, output) {

@@ -437,7 +437,7 @@
       var data = await response.json();
       setSourceStatus(data.offline ? "Source registry" : "Live LLM");
     } catch (error) {
-      setSourceStatus("Local registry");
+      setSourceStatus("Offline fallback");
     }
   }
 
@@ -503,7 +503,7 @@
     if (best) {
       addMessage("bb", best.answer, best.sources, { handover: best.handover });
       pushHistory("assistant", best.answer);
-      setSourceStatus("Local registry");
+      setSourceStatus("Offline fallback");
       return;
     }
 
@@ -513,7 +513,7 @@
       ["rates", "spec", "nmbrs", "deel_changelog"],
       { handover: true }
     );
-    setSourceStatus("Local registry");
+    setSourceStatus("Offline fallback");
   }
 
   function showPath(type, output) {

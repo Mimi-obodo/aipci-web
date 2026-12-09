@@ -28,11 +28,15 @@ export default {
 
     const role = String(payload.role || "AIPCI").slice(0, 80);
     const prompt = String(payload.prompt || "").slice(0, 8000);
+    const history = Array.isArray(payload.history) ? payload.history.slice(-8) : [];
     if (!prompt) return json({ error: "prompt is required" }, 400);
 
     const system = [
       "You are AIPCI, an AI payroll compliance investigator and trainer.",
       "You help check Dutch payroll anomalies against illustrative rules.",
+      "Use the supplied conversation history to understand follow-up questions.",
+      "Use only approved source context supplied by the application. If it is insufficient, say so plainly.",
+      "Every factual answer must name the source context and retrieval date.",
       "Never give a final tax figure as advice. Always send pay-affecting decisions to a human.",
       "Reply with JSON when asked for JSON. Do not use em dashes.",
       "Current role: " + role,
@@ -49,7 +53,7 @@ export default {
         model: env.AIPCI_MODEL || "claude-3-5-sonnet-latest",
         max_tokens: 1200,
         system,
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "user", content: prompt + "\n\nConversation history:\n" + history.map((item) => `${item.role}: ${String(item.content || "").slice(0, 500)}`).join("\n") }],
       }),
     });
 
