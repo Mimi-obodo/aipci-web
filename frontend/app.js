@@ -269,6 +269,46 @@ function initChrome() {
     });
   }
 
+  const pageViews = Array.from(document.querySelectorAll("[data-page-view]"));
+  function showPage(name, options) {
+    const opts = options || {};
+    if (!pageViews.length) return;
+    const target = pageViews.some((v) => v.dataset.pageView === name) ? name : "home";
+    pageViews.forEach((view) => { view.hidden = view.dataset.pageView !== target; });
+    document.querySelectorAll("[data-page-target]").forEach((btn) => {
+      const active = btn.dataset.pageTarget === target;
+      btn.classList.toggle("is-active", active);
+      if (btn.classList.contains("nav-link")) btn.setAttribute("aria-current", active ? "page" : "false");
+    });
+    if (opts.tab) switchTab(opts.tab);
+    if (opts.scroll !== false) window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    try { history.replaceState(null, "", "#" + target + (opts.tab ? "/" + opts.tab : "")); } catch (e) {}
+  }
+  document.querySelectorAll("[data-page-target]").forEach((btn) => {
+    btn.addEventListener("click", (event) => {
+      event.preventDefault();
+      showPage(btn.dataset.pageTarget || "home", { tab: btn.dataset.tabTarget });
+    });
+  });
+  const hashToPage = { purpose:"purpose", how:"how", agents:"agents", sources:"sources", workspace:"workspace", top:"home", home:"home" };
+  function handleHash() {
+    const raw = (location.hash || "#home").replace(/^#/, "");
+    const [page, tab] = raw.split("/");
+    if (hashToPage[page]) showPage(hashToPage[page], { tab, scroll: false });
+    else showPage("home", { scroll: false });
+  }
+  window.addEventListener("hashchange", handleHash);
+  document.querySelectorAll("[data-tab-target]:not([data-page-target])").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const tab = link.dataset.tabTarget;
+      if (tab) { event.preventDefault(); showPage("workspace", { tab }); }
+    });
+  });
+  document.querySelectorAll(".flip-card").forEach((card) => {
+    card.addEventListener("click", (e) => { if (e.target.closest("a,button,input,select,textarea")) return; card.classList.toggle("is-flipped"); });
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.classList.toggle("is-flipped"); } });
+  });
+
   const reveals = Array.from(document.querySelectorAll(".reveal"));
   if (reveals.length) {
     if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -813,6 +853,7 @@ function wireWorkspace() {
     });
   }
   applyExample("clean");
+
 
   const caseForm = $("#case-form");
   if (caseForm) {

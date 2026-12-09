@@ -36,13 +36,14 @@
     </a>
 
     <nav class="site-nav" aria-label="Primary">
-      <a class="nav-link" href="#purpose">Purpose</a>
-      <a class="nav-link" href="#how">How it works</a>
-      <a class="nav-link" href="#agents">Agents</a>
-      <a class="nav-link" href="#sources">Sources</a>
+      <button class="nav-link nav-link-button is-active" type="button" data-page-target="home">Home</button>
+      <button class="nav-link nav-link-button" type="button" data-page-target="purpose">Purpose</button>
+      <button class="nav-link nav-link-button" type="button" data-page-target="how">How it works</button>
+      <button class="nav-link nav-link-button" type="button" data-page-target="agents">Agents</button>
+      <button class="nav-link nav-link-button" type="button" data-page-target="sources">Sources</button>
       <button class="nav-link nav-link-button" type="button" data-guide-open>How to use</button>
-      <a class="nav-link" href="#workspace" data-tab-target="workflow">Workspace</a>
-      <a class="nav-link" href="#workspace" data-tab-target="training">Training</a>
+      <button class="nav-link nav-link-button" type="button" data-page-target="workspace" data-tab-target="workflow">Workspace</button>
+      <button class="nav-link nav-link-button" type="button" data-page-target="workspace" data-tab-target="training">Training</button>
       <a class="nav-link nav-link-gh" href="https://github.com/Mimi-obodo/aipci-web" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
 
@@ -59,18 +60,20 @@
 
   <div class="site-menu" id="site-menu" aria-hidden="true">
     <nav aria-label="Mobile">
-      <a href="#purpose">Purpose</a>
-      <a href="#how">How it works</a>
-      <a href="#agents">Agents</a>
-      <a href="#sources">Sources</a>
+      <button type="button" data-page-target="home">Home</button>
+      <button type="button" data-page-target="purpose">Purpose</button>
+      <button type="button" data-page-target="how">How it works</button>
+      <button type="button" data-page-target="agents">Agents</button>
+      <button type="button" data-page-target="sources">Sources</button>
       <button type="button" data-guide-open>How to use</button>
-      <a href="#workspace" data-tab-target="workflow">Workspace</a>
-      <a href="#workspace" data-tab-target="training">Training</a>
+      <button type="button" data-page-target="workspace" data-tab-target="workflow">Workspace</button>
+      <button type="button" data-page-target="workspace" data-tab-target="training">Training</button>
       <a href="https://github.com/Mimi-obodo/aipci-web" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
   </div>
 
   <main id="main">
+    <div class="page-view" data-page-view="home">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
@@ -113,9 +116,32 @@
             <div class="intro-stat"><b>100%</b><span>human-approved pay changes</span></div>
           </div>
         </div>
+    <section class="stats-band" aria-label="Key figures">
+      <div class="container stats-grid">
+        <div class="stat reveal"><b>3</b><span>Agents in sequence</span></div>
+        <div class="stat reveal reveal-1"><b>10</b><span>Supported jurisdictions</span></div>
+        <div class="stat reveal reveal-2"><b>14s</b><span>Progressive run and handover</span></div>
+        <div class="stat reveal"><b>0</b><span>Pay changes without approval</span></div>
       </div>
     </section>
 
+    <section class="cta-section" aria-labelledby="cta-title">
+      <div class="container reveal">
+        <p class="kicker">Start here</p>
+        <h2 class="cta-title" id="cta-title">Ready to review <em>a case?</em></h2>
+        <p class="cta-sub">Open the workspace, pick an example, and watch the agents hand over to the human gate.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="#workspace" data-tab-target="workflow">Run a case <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-ghost-dark" href="#workspace" data-tab-target="training">Open training</a>
+        </div>
+      </div>
+    </section>
+      </div>
+    </section>
+
+    </div>
+
+    <div class="page-view" data-page-view="purpose" hidden>
     <section class="section purpose-section" id="purpose" aria-labelledby="purpose-title">
       <div class="container">
         <div class="section-head reveal">
@@ -125,36 +151,73 @@
         </div>
 
         <div class="purpose-grid">
-          <article class="purpose-card reveal">
-            <p class="purpose-label">In plain language</p>
-            <h3>It reads the case, shows its working, and asks a person before touching pay.</h3>
-            <p>You describe what changed in a pay run. AIPCI separates the issue into payroll questions, finds the illustrative rule that matches, writes a short determination with the citation, and checks the answer against four gates. If anything is unclear or pay-affecting, it stops at a named human reviewer instead of guessing.</p>
+          <article class="purpose-card flip-card reveal" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <p class="purpose-label">In plain language</p>
+                <h3>It reads the case, shows its working, and asks a person before touching pay.</h3>
+                <p>You describe what changed in a pay run. AIPCI separates the issue into payroll questions, finds the illustrative rule that matches, writes a short determination with the citation, and checks the answer against four gates.</p>
+                <p class="flip-hint">Hover or focus to see more</p>
+              </div>
+              <div class="flip-back">
+                <h4>What you get</h4>
+                <ul>
+                  <li>Clear questions a reviewer can check.</li>
+                  <li>A cited rule for each determination.</li>
+                  <li>A stop at the human gate when pay is affected.</li>
+                  <li>An audit record that shows what happened and when.</li>
+                </ul>
+              </div>
+            </div>
           </article>
 
-          <article class="purpose-card reveal reveal-1">
-            <p class="purpose-label">What it ought to do</p>
-            <ul class="purpose-list">
-              <li><strong>Ask precise questions.</strong> Turn a vague anomaly into a small set of payroll questions a reviewer can check.</li>
-              <li><strong>Cite the rule.</strong> Tie every answer to a named source, a version date, and a confidence level.</li>
-              <li><strong>Refuse to guess.</strong> Stop when the jurisdiction, classification, or rule is missing.</li>
-              <li><strong>Show the handoffs.</strong> Make each agent step visible, including the move to the human gate.</li>
-              <li><strong>Keep a record.</strong> Write the reasoning, reviewer, and decision into a hash-chained audit log.</li>
-            </ul>
+          <article class="purpose-card flip-card reveal reveal-1" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <p class="purpose-label">What it ought to do</p>
+                <h3>Ask precise questions, cite the rule, refuse to guess.</h3>
+                <p>AIPCI is designed to make the work visible. It should show each step, each handoff, and each reason for stopping.</p>
+                <p class="flip-hint">Hover or focus to see the full list</p>
+              </div>
+              <div class="flip-back">
+                <h4>What it ought to do</h4>
+                <ul>
+                  <li><strong>Ask precise questions.</strong> Turn a vague anomaly into a small set of payroll questions.</li>
+                  <li><strong>Cite the rule.</strong> Tie every answer to a named source and version date.</li>
+                  <li><strong>Refuse to guess.</strong> Stop when jurisdiction, classification, or rule is missing.</li>
+                  <li><strong>Show the handoffs.</strong> Make each agent step and handover visible.</li>
+                  <li><strong>Keep a record.</strong> Write the decision into a hash-chained audit log.</li>
+                </ul>
+              </div>
+            </div>
           </article>
 
-          <article class="purpose-card reveal reveal-2">
-            <p class="purpose-label">What it does not do</p>
-            <ul class="purpose-list is-muted">
-              <li>It does not calculate a final tax or net pay figure.</li>
-              <li>It does not give legal or tax advice.</li>
-              <li>It does not release a pay change without a named human decision.</li>
-              <li>It does not replace a qualified payroll professional or a current legal source.</li>
-            </ul>
+          <article class="purpose-card flip-card reveal reveal-2" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <p class="purpose-label">What it does not do</p>
+                <h3>It does not replace a payroll professional or a current legal source.</h3>
+                <p>The prototype is deliberately limited. It is a decision support and audit trail, not a payroll engine.</p>
+                <p class="flip-hint">Hover or focus to see the limits</p>
+              </div>
+              <div class="flip-back">
+                <h4>What it does not do</h4>
+                <ul class="is-muted">
+                  <li>It does not calculate a final tax or net pay figure.</li>
+                  <li>It does not give legal or tax advice.</li>
+                  <li>It does not release a pay change without a named human decision.</li>
+                  <li>It does not replace a qualified payroll professional or a current legal source.</li>
+                </ul>
+              </div>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
+    </div>
+
+    <div class="page-view" data-page-view="agents" hidden>
     <section class="section section-soft" id="agents" aria-labelledby="agents-title">
       <div class="container">
         <div class="section-head center reveal">
@@ -164,27 +227,45 @@
         </div>
 
         <ol class="agent-grid">
-          <li class="agent-card reveal">
-            <span class="agent-num">01</span>
-            <h3>Issue Analyser <span>Intake</span></h3>
-            <p class="agent-timing"><b>6s</b> reads the case, then hands off to the Processor.</p>
-            <p>Breaks the anomaly into precise questions. It escalates when the jurisdiction or worker classification is missing.</p>
-            <ul>
-              <li>Reads the case and the context</li>
-              <li>Names what is missing</li>
-              <li>Stops before guessing</li>
-            </ul>
+          <li class="agent-card flip-card reveal" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <span class="agent-num">01</span>
+                <h3>Issue Analyser <span>Intake</span></h3>
+                <p class="agent-timing"><b>6s</b> reads the case, then hands off to the Processor.</p>
+                <p>Breaks the anomaly into precise questions. It escalates when the jurisdiction or worker classification is missing.</p>
+                <p class="flip-hint">Hover or focus for details</p>
+              </div>
+              <div class="flip-back">
+                <h4>What it checks</h4>
+                <ul>
+                  <li>Reads the case and the context.</li>
+                  <li>Names what is missing.</li>
+                  <li>Stops before guessing.</li>
+                  <li>Hands a clear question list to the Processor.</li>
+                </ul>
+              </div>
+            </div>
           </li>
-          <li class="agent-card reveal reveal-1">
-            <span class="agent-num">02</span>
-            <h3>Processor <span>Matching</span></h3>
-            <p class="agent-timing"><b>5s</b> matches the jurisdiction, then hands off to the Validator.</p>
-            <p>Finds the matching rule, cites it, and drafts a determination. If no rule matches, it says so and blocks the case.</p>
-            <ul>
-              <li>Matches the rule store</li>
-              <li>Cites the source and version</li>
-              <li>Marks deterministic or interpretive</li>
-            </ul>
+          <li class="agent-card flip-card reveal reveal-1" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <span class="agent-num">02</span>
+                <h3>Processor <span>Matching</span></h3>
+                <p class="agent-timing"><b>5s</b> matches the jurisdiction, then hands off to the Validator.</p>
+                <p>Finds the matching rule, cites it, and drafts a determination. If no rule matches, it says so and blocks the case.</p>
+                <p class="flip-hint">Hover or focus for details</p>
+              </div>
+              <div class="flip-back">
+                <h4>What it produces</h4>
+                <ul>
+                  <li>Matches the rule store by jurisdiction.</li>
+                  <li>Cites the source and version.</li>
+                  <li>Marks each step deterministic or interpretive.</li>
+                  <li>Returns "no rule found" when evidence is missing.</li>
+                </ul>
+              </div>
+            </div>
           </li>
           <li class="agent-card reveal reveal-2">
             <span class="agent-num">03</span>
@@ -201,6 +282,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="page-view" data-page-view="how" hidden>
     <section class="section" id="how" aria-labelledby="how-title">
       <div class="container">
         <div class="section-head reveal">
@@ -234,15 +318,10 @@
       </div>
     </section>
 
-    <section class="stats-band" aria-label="Key figures">
-      <div class="container stats-grid">
-        <div class="stat reveal"><b>3</b><span>Agents in sequence</span></div>
-        <div class="stat reveal reveal-1"><b>10</b><span>Supported jurisdictions</span></div>
-        <div class="stat reveal reveal-2"><b>14s</b><span>Progressive run and handover</span></div>
-        <div class="stat reveal"><b>0</b><span>Pay changes without approval</span></div>
-      </div>
-    </section>
 
+    </div>
+
+    <div class="page-view" data-page-view="workspace" hidden>
     <section class="section workspace-section" id="workspace" aria-labelledby="workspace-title">
       <div class="container">
         <div class="workspace-head reveal">
@@ -452,6 +531,9 @@
       </div>
     </section>
 
+    </div>
+
+    <div class="page-view" data-page-view="sources" hidden>
     <section class="section section-soft" id="sources" aria-labelledby="sources-title">
       <div class="container">
         <div class="section-head reveal">
@@ -461,61 +543,53 @@
         </div>
 
         <div class="sources-grid">
-          <article class="source-card reveal">
+          <article class="source-card flip-card reveal" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Official Dutch source</span>
             <h3>Belastingdienst payroll tax rates 2026</h3>
             <p>Official rates, amounts, and percentages for wage tax and national insurance contributions.</p>
-            <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/most-important-rates-amounts-percentages-2026" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/most-important-rates-amounts-percentages-2026" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal reveal-1">
+          <article class="source-card flip-card reveal reveal-1" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Official Dutch source</span>
             <h3>Table 1: wage tax brackets 2026</h3>
             <p>The bracket structure and rate composition for employees below and above state pension age.</p>
-            <a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/table-1-brackets-wage-tax-national-insurance-contributions-2026" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/table-1-brackets-wage-tax-national-insurance-contributions-2026" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal reveal-2">
+          <article class="source-card flip-card reveal reveal-2" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Official Dutch source</span>
             <h3>Payroll tax data specification 2026</h3>
             <p>The Belastingdienst data specification for software developers filing payroll tax returns.</p>
-            <a href="https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf" target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf" target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal">
+          <article class="source-card flip-card reveal" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Open government data</span>
             <h3>Belastingdienst open data</h3>
             <p>Published statistics and open data sets, including payroll tax and collection information.</p>
-            <a href="https://www.belastingdienst.nl/opendata" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://www.belastingdienst.nl/opendata" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal reveal-1">
+          <article class="source-card flip-card reveal reveal-1" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Open government data</span>
             <h3>data.overheid.nl</h3>
             <p>The Dutch government open data portal. Free to search, with no API key for public data sets.</p>
-            <a href="https://data.overheid.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://data.overheid.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal reveal-2">
+          <article class="source-card flip-card reveal reveal-2" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Official Dutch source</span>
             <h3>UWV employer information</h3>
             <p>Official guidance on employee insurance, benefits, and employer obligations in the Netherlands.</p>
-            <a href="https://www.uwv.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://www.uwv.nl/" target="_blank" rel="noreferrer">Open source <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal">
+          <article class="source-card flip-card reveal" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Integration reference</span>
             <h3>Nmbrs REST API documentation</h3>
             <p>OAuth 2.0 documentation for a future read-only payroll connector. Not connected in this build.</p>
-            <a href="https://developer.payroll.nmbrs.com/docs" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://developer.payroll.nmbrs.com/docs" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
 
-          <article class="source-card reveal reveal-1">
+          <article class="source-card flip-card reveal reveal-1" tabindex="0"><div class="flip-inner"><div class="flip-front">
             <span class="source-tag">Integration reference</span>
             <h3>Deel API documentation</h3>
             <p>Authentication and Global Payroll API references for a future read-only connector. Not connected in this build.</p>
-            <a href="https://developer.deel.com/api/authentication" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a>
-          </article>
+            <p class="flip-hint">Hover or focus for action</p></div><div class="flip-back"><h4>Use this source</h4><p>Open the official reference in a new tab. AIPCI uses this as a read-only citation source, not as a live payroll connection.</p><p><a href="https://developer.deel.com/api/authentication" target="_blank" rel="noreferrer">Open documentation <span aria-hidden="true">&rarr;</span></a></p></div></div></article>
         </div>
 
         <div class="sources-note reveal">
@@ -525,17 +599,8 @@
       </div>
     </section>
 
-    <section class="cta-section" aria-labelledby="cta-title">
-      <div class="container reveal">
-        <p class="kicker">Start here</p>
-        <h2 class="cta-title" id="cta-title">Ready to review <em>a case?</em></h2>
-        <p class="cta-sub">Open the workspace, pick an example, and watch the agents hand over to the human gate.</p>
-        <div class="cta-actions">
-          <a class="btn btn-primary" href="#workspace" data-tab-target="workflow">Run a case <span class="arrow" aria-hidden="true">&rarr;</span></a>
-          <a class="btn btn-ghost-dark" href="#workspace" data-tab-target="training">Open training</a>
-        </div>
-      </div>
-    </section>
+
+    </div>
   </main>
 
   <footer class="site-footer">
