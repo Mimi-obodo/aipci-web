@@ -17,7 +17,7 @@
     },
     spec: {
       title: "Belastingdienst payroll tax data specification 2026 (PDF)",
-      url: "https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf",
+      url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/themaoverstijgend/brochures_en_publicaties/gegevensspecificaties-aangifte-loonheffingen",
       retrieved: RETRIEVAL_DATE,
     },
     open: {
@@ -37,7 +37,8 @@
     },
     nmbrs: {
       title: "Nmbrs payroll platform guidance",
-      url: "https://developer.payroll.nmbrs.com/docs",
+      url: "",
+      public: false,
       retrieved: RETRIEVAL_DATE,
     },
     deel_docs: {

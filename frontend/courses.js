@@ -34,7 +34,7 @@
       level: "Core",
       summary: "Turn a messy report into questions, evidence, and traceable rules.",
       lessons: ["Evidence versus assumption", "Rule versions", "Source excerpts"],
-      source: ["Belastingdienst data specification", "https://download.belastingdienst.nl/belastingdienst/docs/gegevens_aangifte_loonheffingen_2026_lh9861t61fd.pdf"],
+      source: ["Belastingdienst data specification", "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/themaoverstijgend/brochures_en_publicaties/gegevensspecificaties-aangifte-loonheffingen"],
       quiz: [
         ["What makes a citation useful?", ["It has a rule, source, and version date", "It sounds authoritative", "It is the longest link"], 0, "A reviewer needs to resolve the exact rule and verify its date."],
         ["If no source matches the question, what should the processor do?", ["Invent a likely answer", "Return no source found and block the case", "Hide the question"], 1, "No source means no answer. Escalation is the safe outcome."],
