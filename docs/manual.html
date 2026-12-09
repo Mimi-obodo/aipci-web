@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIPCI Configuration Manual</title>
+  <style>
+    :root { --ink:#30243d; --plum:#5c3b62; --rose:#c97b91; --gold:#bd7d2f; --paper:#fffaf4; --muted:#75677a; --line:#eadfd5; --mint:#d7eadf; --lilac:#e4d8f5; --peach:#f7d8d0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#eee8e2; color:var(--ink); font-family:Arial, sans-serif; line-height:1.55; }
+    .page { width:210mm; min-height:297mm; margin:12mm auto; padding:18mm 18mm 15mm; background:var(--paper); position:relative; page-break-after:always; overflow:hidden; }
+    .page:last-child { page-break-after:auto; }
+    h1,h2,h3 { font-family:Georgia, serif; font-weight:400; line-height:1.05; color:var(--plum); }
+    h1 { font-size:42px; margin:18px 0; } h2 { font-size:30px; margin:8px 0 18px; } h3 { font-size:20px; margin:22px 0 7px; }
+    p { margin:8px 0 12px; } .muted { color:var(--muted); } .eyebrow { color:var(--rose); font-size:11px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; }
+    .lead { font-size:19px; color:#66536b; max-width:650px; }
+    .page-no { position:absolute; right:18mm; bottom:9mm; color:var(--muted); font-size:11px; }
+    .rule { width:70px; height:4px; margin:24px 0; background:var(--rose); border-radius:4px; }
+    .callout { padding:15px 18px; margin:15px 0; border-left:4px solid var(--rose); background:var(--peach); }
+    .mint { background:var(--mint); border-left-color:#6a9c7d; } .lilac { background:var(--lilac); border-left-color:#8e72b5; }
+    ul,ol { padding-left:23px; } li { margin:6px 0; }
+    code,pre { font-family:Consolas, monospace; } code { padding:2px 4px; background:#f0e9e4; border-radius:3px; }
+    pre { padding:13px 15px; overflow:hidden; white-space:pre-wrap; background:#30243d; color:#fffaf4; border-radius:8px; font-size:12px; line-height:1.45; }
+    table { width:100%; border-collapse:collapse; margin:14px 0; font-size:13px; } th,td { padding:8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; } th { color:var(--plum); background:#f7ede8; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:13px; } .card { padding:14px; border:1px solid var(--line); border-radius:10px; background:#fff; } .card h3 { margin-top:0; font-size:18px; }
+    .diagram { width:100%; margin:15px 0; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .diagram text { font-family:Arial,sans-serif; fill:var(--ink); font-size:13px; } .diagram .box { fill:var(--lilac); stroke:#8e72b5; stroke-width:2; } .diagram .box2 { fill:var(--mint); stroke:#6a9c7d; stroke-width:2; } .diagram .line { stroke:var(--rose); stroke-width:3; }
+    .small { font-size:12px; } .check { color:#367254; font-weight:bold; } .warning { color:#9a4f5c; font-weight:bold; }
+    @media print { body { background:#fff; } .page { margin:0; width:auto; min-height:297mm; box-shadow:none; } a { color:inherit; text-decoration:none; } }
+  </style>
+</head>
+<body>
+  <section class="page">
+    <span class="eyebrow">AIPCI payroll compliance</span><h1>Configuration Manual</h1><div class="rule"></div>
+    <p class="lead">A simple but complete guide to opening, configuring, using, testing, and publishing the AIPCI artifact.</p>
+    <svg class="diagram" viewBox="0 0 700 210" role="img" aria-label="AIPCI artifact overview"><rect class="box" x="35" y="60" width="180" height="90" rx="14"/><rect class="box2" x="260" y="60" width="180" height="90" rx="14"/><rect class="box" x="485" y="60" width="180" height="90" rx="14"/><path class="line" d="M215 105h45M440 105h45"/><text x="75" y="96">AIPCI site</text><text x="75" y="119">workflow and Academy</text><text x="295" y="96">Agents</text><text x="295" y="119">rules and handoffs</text><text x="515" y="96">Human</text><text x="515" y="119">review and decision</text></svg>
+    <div class="callout mint"><strong>Core idea:</strong> AIPCI can investigate and teach, but a person makes every pay decision.</div>
+    <h3>What this manual covers</h3><ol><li>What is included in the artifact.</li><li>How to run it on a Windows computer.</li><li>How to use the workflow and visible handoffs.</li><li>How to use the Payroll Academy and BB.</li><li>How to test and publish safely.</li></ol>
+    <p class="muted small">Version: December 2026. All training and case examples are synthetic.</p><span class="page-no">Page 1 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">01 / Orientation</span><h2>1. Know the artifact</h2><p class="lead">The artifact has a Python reference application and a static GitHub Pages application. Both use the same visual language, but they have different capabilities.</p>
+    <div class="grid"><div class="card"><h3>FastAPI application</h3><p>Located in <code>backend/</code> and served locally at <code>http://127.0.0.1:8000</code>. It runs the agents, audit log, human gate, Tutor, and BB endpoint.</p></div><div class="card"><h3>Static application</h3><p>Located in <code>docs/</code> and published through GitHub Pages. It runs in the browser and uses local browser storage for its demonstration state.</p></div><div class="card"><h3>Rules</h3><p><code>rules/nl_rules_v1.json</code> contains the illustrative rule set. It is not a substitute for current legal advice.</p></div><div class="card"><h3>Learning data</h3><p><code>artifacts/</code> contains synthetic training, adoption, and chat examples. No customer payroll data belongs here.</p></div></div>
+    <h3>Important folders</h3><table><tr><th>Folder</th><th>Purpose</th></tr><tr><td><code>frontend/</code></td><td>FastAPI-served HTML, CSS, and JavaScript.</td></tr><tr><td><code>docs/</code></td><td>GitHub Pages build and static browser engine.</td></tr><tr><td><code>backend/</code></td><td>FastAPI routes, agents, BB, database, and audit log.</td></tr><tr><td><code>tests/</code></td><td>Automated regression tests.</td></tr><tr><td><code>worker/</code></td><td>Optional model proxy. It is not required for offline use.</td></tr></table>
+    <div class="callout"><strong>Do not edit generated or unrelated files.</strong> The working project root is <code>C:\Users\TFC\aipci-web</code>.</div><span class="page-no">Page 2 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">02 / Installation</span><h2>2. Start the application</h2><p class="lead">The normal configuration is offline. You do not need an LLM key to demonstrate the workflow, Academy, or BB source library.</p>
+    <h3>Windows PowerShell</h3><pre>cd C:\Users\TFC\aipci-web
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn backend.main:app --reload</pre>
+    <p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. If PowerShell blocks activation, use:</p><pre>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload</pre>
+    <h3>Optional environment file</h3><p>Copy <code>.env.example</code> to <code>.env</code>. Keep <code>.env</code> out of Git. The most useful settings are:</p><table><tr><th>Setting</th><th>Use</th></tr><tr><td><code>AIPCI_OFFLINE=1</code></td><td>Force deterministic offline behaviour.</td></tr><tr><td><code>AIPCI_STAGE_SECONDS=5</code></td><td>Set the visual duration of each agent stage. Use <code>0</code> in tests.</td></tr><tr><td><code>AIPCI_CONFIDENCE_THRESHOLD=0.7</code></td><td>Send low-confidence results to review.</td></tr><tr><td><code>AIPCI_DB=aipci.db</code></td><td>Choose the SQLite file location.</td></tr></table>
+    <div class="callout mint"><strong>Recommended first run:</strong> leave all keys blank. Confirm the application works offline before adding any optional provider.</div><span class="page-no">Page 3 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">03 / Workflow</span><h2>3. Run a payroll case</h2><p class="lead">Use <strong>Check an anomaly</strong> or the workspace workflow. Select the entity, month, year, classification, and jurisdiction, then type the inconsistency in the case message box.</p>
+    <svg class="diagram" viewBox="0 0 700 220" role="img" aria-label="Five second agent handoff pipeline"><rect class="box" x="25" y="70" width="150" height="75" rx="12"/><rect class="box2" x="275" y="70" width="150" height="75" rx="12"/><rect class="box" x="525" y="70" width="150" height="75" rx="12"/><path class="line" d="M176 107h98M426 107h98"/><text x="57" y="103">Issue Analyser</text><text x="55" y="125">Questions</text><text x="312" y="103">Processor</text><text x="304" y="125">Rules and judgement</text><text x="556" y="103">Validator</text><text x="550" y="125">Gates and confidence</text><text x="275" y="45">5 seconds each, visible handoff</text></svg>
+    <h3>What to type</h3><p>Example: <em>There is a payroll inconsistency in salary details. The gross salary in the current month does not match the approved contract record.</em></p>
+    <h3>What you will see</h3><ol><li><strong>Issue Analyser:</strong> produces questions and passes them to the Processor.</li><li><strong>Processor:</strong> matches the questions to rules and shows determinations, citations, and confidence.</li><li><strong>Validator:</strong> shows schema, citation, confidence, and human-gate reasoning.</li><li><strong>Human gate:</strong> opens for a named reviewer if pay or classification is affected.</li></ol>
+    <div class="callout"><strong>Nothing is hidden:</strong> intermediate outputs appear inside the agent cards as each stage completes.</div><span class="page-no">Page 4 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">04 / Human control</span><h2>4. Read the result and gate</h2><p class="lead">AIPCI does not turn a model answer into a payroll action. It turns the work into a reviewable package.</p>
+    <div class="grid"><div class="card"><h3>Questions</h3><p>Check whether the Analyser understood the issue. If the jurisdiction or classification is missing, it should stop.</p></div><div class="card"><h3>Determinations</h3><p>Read the Processor's answer, rule IDs, source, kind, and confidence. Click a citation to inspect the rule.</p></div><div class="card"><h3>Validator gates</h3><p>Review schema, citation resolution, confidence against threshold, and the pay-affecting rule.</p></div><div class="card"><h3>Audit log</h3><p>Verify the sequence of agent events. A human approval or rejection is recorded with a rationale.</p></div></div>
+    <h3>Approve correctly</h3><ol><li>Enter the reviewer's name.</li><li>Write what was checked, not just “looks good”.</li><li>Approve only when the cited source and case facts support the decision.</li><li>Reject or escalate when a source, fact, or classification is unresolved.</li></ol>
+    <div class="callout mint"><strong>Good rationale:</strong> “Compared the March input with the approved salary record, checked the cited rule, and escalated the pension judgement for specialist review.”</div><span class="page-no">Page 5 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">05 / Academy</span><h2>5. Use AIPCI Payroll Academy</h2><p class="lead">Open the Academy from the main navigation or visit <code>#/academy</code>. The catalogue is designed like a small learning marketplace.</p>
+    <svg class="diagram" viewBox="0 0 700 190" role="img" aria-label="Academy route flow"><rect class="box" x="30" y="60" width="150" height="70" rx="12"/><rect class="box2" x="275" y="60" width="150" height="70" rx="12"/><rect class="box" x="520" y="60" width="150" height="70" rx="12"/><path class="line" d="M180 95h95M425 95h95"/><text x="74" y="91">Catalogue</text><text x="66" y="112">#/academy</text><text x="305" y="91">Course detail</text><text x="295" y="112">new browser tab</text><text x="555" y="91">Player</text><text x="540" y="112">lessons and quiz</text></svg>
+    <h3>Catalogue actions</h3><ul><li>Use category filters such as Foundations, Governance, Privacy, Year-End, and Leadership.</li><li>Read duration, level, rating, learner count, and course summary.</li><li>Click <strong>View course</strong>. It opens the detail page in a new tab.</li><li>Click <strong>Enrol and start</strong> to open the player in another tab.</li></ul>
+    <h3>Current course set</h3><p>Payroll Operations Foundations, Payroll Controls and Reconciliation, AI Integration for Payroll Teams, Privacy and Data Protection in Payroll, Year-End Payroll Readiness, and Payroll Control Lead.</p><span class="page-no">Page 6 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">06 / Learning</span><h2>6. Complete a course</h2><p class="lead">Each player combines short content, a practical activity, and an immediate quiz. Progress is stored in the browser for the demonstration.</p>
+    <div class="card"><h3>Course player sequence</h3><ol><li>Read the lesson objective.</li><li>Review the key idea and checklist.</li><li>Mark the lesson complete.</li><li>Open the quick check.</li><li>Choose an answer and read the explanation.</li><li>Return to the course overview or continue.</li></ol></div>
+    <h3>Learning habits</h3><div class="grid"><div class="card"><h3>Foundations first</h3><p>Start with payroll terminology, periods, entities, and approved inputs before AI governance.</p></div><div class="card"><h3>Use the why</h3><p>Every quiz explanation tells you why the answer is safe or unsafe.</p></div><div class="card"><h3>Repeat without penalty</h3><p>A wrong answer is feedback. Repeat the check until the reasoning is clear.</p></div><div class="card"><h3>Apply to synthetic cases</h3><p>Move from the lesson to the anomaly workspace and practise the handoff.</p></div></div>
+    <div class="callout lilac"><strong>Learning path example:</strong> Foundations → Controls → Privacy → AI Integration → Year-End → Control Lead.</div><span class="page-no">Page 7 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">07 / Chat</span><h2>7. Use Chat with BB</h2><p class="lead">BB is a friendly guide for payroll process questions, short lessons, source explanations, and training prompts.</p>
+    <div class="grid"><div class="card"><h3>Ask process questions</h3><p>Try “How is wage tax withheld?”, “What should I check for sickness guidance?”, or “Explain the verification step.”</p></div><div class="card"><h3>Ask to learn</h3><p>Try “Teach me a short payroll check” or “Quiz me on AI integration.” BB responds one step at a time.</p></div><div class="card"><h3>Continue the conversation</h3><p>Use the follow-up buttons after an answer, or type the next question in the composer.</p></div><div class="card"><h3>Request a handover</h3><p>For a specific pay decision, urgent issue, or safety concern, use the handover action and involve a person.</p></div></div>
+    <h3>What not to paste</h3><p class="warning">Do not enter names, BSNs, IBANs, emails, phone numbers, passwords, payslips, or customer data.</p>
+    <h3>Source behaviour</h3><p>BB shows neutral source names and retrieval dates. The approved Deel Global Payroll guidance is used internally when a prompted question requires it. Technical source links are not exposed in the public interface.</p><span class="page-no">Page 8 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">08 / Configuration</span><h2>8. Configure connections and privacy</h2><p class="lead">Keep the first configuration offline. Add an external provider only after the owner has approved the data flow.</p>
+    <table><tr><th>Connection</th><th>Default</th><th>Configuration</th></tr><tr><td>Anthropic model</td><td>Disabled</td><td>Set <code>ANTHROPIC_API_KEY</code> in a local, ignored <code>.env</code>.</td></tr><tr><td>Generic model</td><td>Disabled</td><td>Use the optional BB provider settings only if approved.</td></tr><tr><td>Deel guidance</td><td>Read-only prompted source</td><td>Backend retrieval only. No payroll write path.</td></tr><tr><td>Nmbrs payroll</td><td>Not connected</td><td>Do not add client credentials or a live payroll connector.</td></tr><tr><td>Static site</td><td>Offline local library</td><td>Configure a Worker only after reviewing secrets and CORS.</td></tr></table>
+    <h3>Privacy checklist</h3><ul><li>Use synthetic worker labels.</li><li>Keep trainee IDs pseudonymous.</li><li>Do not commit <code>.env</code>.</li><li>Do not use live customer payroll data in examples.</li><li>Keep the human gate in every pay-affecting flow.</li></ul>
+    <div class="callout"><strong>Configuration rule:</strong> If a connection is not listed in the repository's connection decision, do not build it casually.</div><span class="page-no">Page 9 of 10</span>
+  </section>
+
+  <section class="page"><span class="eyebrow">09 / Operations</span><h2>9. Test, publish, and troubleshoot</h2><h3>Run the checks</h3><pre>\.\.venv\Scripts\python.exe -m pytest -q
+node --check frontend/app.js
+node --check frontend/academy.js
+node scripts/static_smoke.mjs</pre>
+    <h3>Publish GitHub Pages</h3><ol><li>Edit static files in <code>docs/</code>.</li><li>Run the checks above.</li><li>Stage only intended files.</li><li>Commit with a clear message.</li><li>Push <code>main</code>.</li><li>Wait for GitHub Pages to rebuild.</li></ol>
+    <h3>Common problems</h3><table><tr><th>Problem</th><th>Action</th></tr><tr><td>Page looks old</td><td>Hard refresh the browser and wait for Pages cache refresh.</td></tr><tr><td>Academy route shows home</td><td>Open <code>#/academy</code> directly and confirm the Academy script is published in <code>docs/</code>.</td></tr><tr><td>BB is offline</td><td>This is normal without a key. The local source library should still answer supported prompts.</td></tr><tr><td>Pipeline is slow</td><td>Set <code>AIPCI_STAGE_SECONDS=0</code> for local tests. The presentation default is 5 seconds.</td></tr><tr><td>Approval is unavailable</td><td>Check that the case is pay-affecting and that a gate action was created.</td></tr></table>
+    <div class="callout mint"><strong>Support order:</strong> check the browser console, then the API health response, then the pytest output, then the recent Git diff.</div><p class="muted small">End of manual. Keep this file at <code>docs/manual.html</code> so it remains available with the static artifact.</p><span class="page-no">Page 10 of 10</span>
+  </section>
+</body>
+</html>

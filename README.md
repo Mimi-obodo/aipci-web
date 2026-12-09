@@ -18,6 +18,8 @@ The always-on version is served from `docs/` by GitHub Pages:
 
 https://mimi-obodo.github.io/aipci-web/
 
+Configuration manual: https://mimi-obodo.github.io/aipci-web/manual.html
+
 It runs entirely in the browser. The three agents, the validator gates, the human
 gate, the hash-chained audit log and the Tutor are implemented in
 `docs/engine.js`. Audit entries, gate decisions and training progress are stored
