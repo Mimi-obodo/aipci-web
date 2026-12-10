@@ -2740,7 +2740,7 @@ body.guide-open {
 .aipci-preloader-mark { display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid rgba(255,250,244,.5); border-radius: 26px 26px 26px 5px; background: #c97b91; box-shadow: 0 0 0 12px rgba(201,123,145,.08), 0 18px 50px rgba(0,0,0,.22); animation: aipci-mark-breathe 2.2s ease-in-out infinite; }
 .aipci-preloader-mark span { font-family: var(--serif); font-size: 3rem; line-height: 1; }
 .aipci-preloader-name { display: flex; align-items: center; gap: 12px; margin: 0; color: #fff; font-family: var(--mono); font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 900; letter-spacing: .22em; text-transform: uppercase; }
-.aipci-typing-cursor { position: relative; display: inline-block; width: 23px; height: 17px; border: 2px solid #fff; border-radius: 5px; background: #c97b91; box-shadow: 0 0 0 3px rgba(255,255,255,.12); animation: aipci-cursor-blink .22s steps(2, end) infinite; }
+.aipci-typing-cursor { position: relative; display: inline-block; width: 23px; height: 17px; border: 2px solid #fff; border-radius: 5px; background: #000; box-shadow: 0 0 0 3px rgba(255,255,255,.12); animation: aipci-cursor-blink .22s steps(2, end) infinite; }
 .aipci-typing-cursor::before { content: ""; position: absolute; left: 4px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 9px 0 #fff; }
 .aipci-typing-cursor::after { content: ""; position: absolute; left: 8px; top: -6px; width: 3px; height: 5px; background: #fff; }
 .aipci-preloader.is-typing .aipci-typing-cursor { animation: aipci-cursor-type .45s steps(2, end) infinite; }

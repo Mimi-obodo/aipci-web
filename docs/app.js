@@ -133,7 +133,7 @@ function initPreloader() {
       preloader.classList.remove("is-typing");
       window.setTimeout(finish, 280);
     }
-  }, 55);
+  }, 110);
 }
 
 function setRunState(label, className) {
