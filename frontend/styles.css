@@ -2721,10 +2721,11 @@ body.guide-open {
 }
 
 .hero-chat-link { display: block; margin: 18px auto 0; border: 0; background: transparent; color: var(--aubergine); text-decoration: underline; cursor: pointer; font: inherit; }
-.home-star-ball { position: fixed; top: 14vh; left: 8vw; z-index: 30; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(255,255,255,.95); border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff, #dce5ef 48%, #8997aa 100%); color: #fff; box-shadow: 0 0 18px rgba(220,232,245,.8); pointer-events: none; animation: home-star-float 26s ease-in-out infinite; }
+.home-star-ball { position: fixed; top: 14vh; left: 8vw; z-index: 30; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(255,255,255,.95); border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff, #dce5ef 48%, #8997aa 100%); color: #fff; box-shadow: 0 0 18px rgba(220,232,245,.8); pointer-events: none; animation: home-star-float-one 26s ease-in-out infinite; }
 .home-star-ball-two { top: 66vh; left: 78vw; width: 16px; height: 16px; animation-name: home-star-float-two; animation-duration: 31s; animation-delay: -9s; }
 .home-star-ball span { font-size: .75rem; line-height: 1; color: #fff; text-shadow: 0 0 7px #fff; }
 @keyframes home-star-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes home-star-float-one { 0%,100% { transform: translate(0,0); } 25% { transform: translate(58vw,12vh); } 50% { transform: translate(72vw,58vh); } 75% { transform: translate(18vw,39vh); } }
 @keyframes home-star-float-two { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-18vw,-24vh); } 50% { transform: translate(-63vw,-8vh); } 75% { transform: translate(-31vw,19vh); } }
 @media (prefers-reduced-motion: reduce) { .home-star-ball { animation: none; opacity: .7; } }
 .v3-page-banner { margin: -35px auto 28px; padding: 10px 14px; border: 1px solid var(--line); color: var(--muted); font-size: .75rem; text-align: center; }
