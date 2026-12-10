@@ -2805,6 +2805,14 @@ html[data-theme="dark"] .academy-footer { border-color: #44364d; color: #c7b9cc;
 .v3-choice-grid label, .v3-response { display: grid; gap: 7px; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
 .v3-choice-grid select, .v3-response input { width: 100%; padding: 11px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--body); font: inherit; text-transform: none; letter-spacing: normal; }
 .v3-output { margin-top: 15px; color: var(--aubergine); line-height: 1.6; }
+.v3-training-result { min-height: 150px; margin-top: 20px; border: 1px solid var(--line); background: var(--surface); }
+.v3-training-result h3 { margin: 8px 0; color: var(--aubergine); }
+.v3-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.v3-result-grid div { display: grid; gap: 5px; padding: 12px; border-radius: 10px; background: var(--bg-inset); }
+.v3-result-grid span { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.v3-loading { display: inline-flex; gap: 8px; align-items: center; color: var(--violet-strong); }
+.v3-loading::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 12px 0 var(--gold), 24px 0 var(--gold); animation: v3-loading-dots .8s infinite alternate; }
+@keyframes v3-loading-dots { from { opacity: .25; transform: translateX(0); } to { opacity: 1; transform: translateX(4px); } }
 .v3-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .v3-step-list { display: grid; gap: 14px; margin-top: 22px; }
 .v3-step { display: grid; grid-template-columns: 42px 1fr; gap: 16px; padding: 20px; }
@@ -2825,6 +2833,7 @@ html[data-theme="dark"] .academy-footer { border-color: #44364d; color: #c7b9cc;
 .table-wrap th { color: var(--aubergine); font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; }
 .v3-kpi-grid { margin-top: 28px; }
 @media (max-width: 760px) { .v3-card-grid, .v3-about-grid, .v3-dashboard, .v3-choice-grid { grid-template-columns: 1fr; } .v3-back { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 760px) { .v3-result-grid { grid-template-columns: 1fr; } }
 
 .has-course-layer > *:not(#course-training-ui) { display: none !important; }
 #course-training-ui { padding-top: 8px; }

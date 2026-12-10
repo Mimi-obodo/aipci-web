@@ -9,6 +9,14 @@
     ["Practical example presentations", "FaLightbulb", "Short walkthroughs of real synthetic cases.", "Use when the team learns best by seeing the work."],
     ["Chat with BB", "FaRobot", "A guided assistant that teaches and quizzes on demand.", "Use when support is needed between sessions."],
   ];
+  var TRAINING_OUTPUTS = [
+    ["Live training sessions", "A facilitated payroll lab", "You will practise a salary variance, compare it with the approved record, and explain the handoff to a reviewer.", "Start with a synthetic case, name the evidence, then explain which question needs a human.", "Belastingdienst payroll guidance"],
+    ["Peer demos and sharing calls", "A colleague-led working session", "You will watch a safe workflow, ask why each check exists, and repeat the control using your own synthetic example.", "Show the team how you would detect an unexplained salary difference without guessing.", "AIPCI handoff and audit pattern"],
+    ["Open prompt channel", "A reusable prompt practice", "You will turn a vague payroll question into a bounded prompt with a source requirement and a human stop condition.", "Write a prompt that asks for questions and evidence, not a final pay decision.", "AIPCI prompt safety rules"],
+    ["Formal learning paths", "A structured capability sequence", "You will move from foundations to controls, privacy, AI integration, and a final assessment.", "Choose the next course based on role, time, and the skill gap you need to close.", "AIPCI Academy pathway"],
+    ["Practical example presentations", "A case walkthrough studio", "You will read a complete synthetic case, identify the source, and explain the reason for escalation.", "Present the case from anomaly to rule to named reviewer in five clear steps.", "Official source registry"],
+    ["Chat with BB", "An always-available guided coach", "You will ask BB to teach, quiz, explain a source, and hand over a personal or urgent decision.", "Ask BB one process question, then challenge the answer with a follow-up question.", "BB approved source context"],
+  ];
   var AKAI_STEPS = [
     ["Why Akai, and what changed", "Read the synthetic update summary and explain it in your own words.", "Understanding"],
     ["Safe access", "Use the approved route. Never paste names, identifiers, credentials, or payslips into an agent.", "Safety"],
@@ -58,7 +66,7 @@
     var cards = TYPES.map(function (item, index) {
       return '<article class="v3-training-card flip-card" tabindex="0"><div class="flip-inner"><div class="flip-front"><span class="v3-icon" aria-hidden="true">' + esc(item[1]) + '</span><h3>' + esc(item[0]) + '</h3><p>' + esc(item[2]) + '</p><p class="flip-hint">Flip for details</p></div><div class="flip-back"><h3>' + esc(item[0]) + '</h3><p><strong>When to use it:</strong> ' + esc(item[3]) + '</p><p><strong>Research note:</strong> The training pattern is documented in the thesis research. Chat with BB is the new project type.</p><button type="button" class="primary v3-start" data-training-choice="' + index + '">Start</button></div></div></article>';
     }).join("");
-    return frame("Training ground", "Six ways to build a safe habit.", "Choose a starting type. Your choice is saved only as synthetic progress in this browser.", '<div class="v3-choice card"><h3>Show me a path</h3><div class="v3-choice-grid"><label>Role<select id="v3-role"><option>Payroll analyst</option><option>Manager</option><option>New starter</option></select></label><label>Time this week<select id="v3-time"><option>15 minutes</option><option>30 minutes</option><option>90 minutes</option></select></label><label>Preferred style<select id="v3-style"><option>doing</option><option>reading</option><option>talking</option></select></label></div><button type="button" class="primary" id="v3-path">Recommend an order</button><div id="v3-path-output" class="v3-output" aria-live="polite"></div></div><div class="v3-card-grid">' + cards + '</div><div class="v3-links"><button type="button" class="ghost" data-page-target="akai">Open guided Akai module</button><button type="button" class="ghost" data-page-target="rubric">View rubric and KPIs</button></div>');
+    return frame("Training ground", "Six ways to build a safe habit.", "Choose a starting type. Your choice is saved only as synthetic progress in this browser.", '<div class="v3-choice card"><h3>Show me a path</h3><div class="v3-choice-grid"><label>Role<select id="v3-role"><option>Payroll analyst</option><option>Manager</option><option>New starter</option></select></label><label>Time this week<select id="v3-time"><option>15 minutes</option><option>30 minutes</option><option>90 minutes</option></select></label><label>Preferred style<select id="v3-style"><option>doing</option><option>reading</option><option>talking</option></select></label></div><button type="button" class="primary" id="v3-path">Recommend an order</button><div id="v3-path-output" class="v3-output" aria-live="polite"></div></div><div class="v3-card-grid">' + cards + '</div><div id="v3-training-result" class="v3-training-result card" aria-live="polite"><p class="muted">Choose a training type to load its course outline, practical task, and handoff.</p></div><div class="v3-links"><button type="button" class="ghost" data-page-target="akai">Open guided Akai module</button><button type="button" class="ghost" data-page-target="rubric">View rubric and KPIs</button></div>');
   }
   function akaiPage() {
     var steps = AKAI_STEPS.map(function (step, index) {
@@ -90,13 +98,23 @@
       var choice = event.target.closest("[data-training-choice]");
       if (choice) {
         localStorage.setItem("aipci.training.choice", choice.dataset.trainingChoice);
-        choice.textContent = "Saved";
-        choice.disabled = true;
+        var output = document.querySelector("#v3-training-result");
+        var selected = TRAINING_OUTPUTS[Number(choice.dataset.trainingChoice)];
+        choice.disabled = true; choice.textContent = "Loading...";
+        if (output) { output.classList.add("is-loading"); output.innerHTML = "<strong>Loading your training plan...</strong><p>Matching the format to your role and preparing the practical check.</p>"; }
+        window.setTimeout(function () {
+          choice.textContent = "Selected";
+          if (output) { output.classList.remove("is-loading"); output.innerHTML = "<span class=\"academy-eyebrow\">YOUR STARTING MODULE</span><h3>" + esc(selected[1]) + "</h3><p>" + esc(selected[2]) + "</p><div class=\"v3-result-grid\"><div><strong>Practical task</strong><span>" + esc(selected[3]) + "</span></div><div><strong>Handoff</strong><span>Finish by naming the evidence and the person who decides.</span></div><div><strong>Grounding</strong><span>" + esc(selected[4]) + "</span></div></div><button type=\"button\" class=\"primary\" data-page-target=\"akai\">Open the guided activity</button>"; }
+        }, 700);
       }
+      if (event.target.closest("#v3-training-result [data-page-target]")) { location.hash = "#/akai"; }
       if (event.target.closest("#v3-path")) {
         var style = document.querySelector("#v3-style").value;
         var order = style === "reading" ? [4, 3, 0, 5, 1, 2] : style === "talking" ? [0, 1, 4, 2, 5, 3] : [5, 4, 1, 0, 3, 2];
-        document.querySelector("#v3-path-output").innerHTML = "<strong>Recommended order:</strong> " + order.map(function (i) { return esc(TYPES[i][0]); }).join(" &rarr; ");
+        var pathOutput = document.querySelector("#v3-path-output");
+        var pathButton = event.target.closest("#v3-path"); pathButton.disabled = true; pathButton.textContent = "Building your path...";
+        if (pathOutput) pathOutput.innerHTML = "<span class=\"v3-loading\">Loading your personalised learning path...</span>";
+        window.setTimeout(function () { pathButton.disabled = false; pathButton.textContent = "Refresh recommendation"; if (pathOutput) pathOutput.innerHTML = "<strong>Recommended order:</strong> " + order.map(function (i) { return esc(TYPES[i][0]); }).join(" &rarr; ") + "<br><span class=\"muted\">Each step ends with a practical check and a named human handoff.</span>"; }, 700);
         localStorage.setItem("aipci.training.path", JSON.stringify(order));
       }
       var stepButton = event.target.closest(".v3-check-step");
