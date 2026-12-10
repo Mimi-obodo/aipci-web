@@ -2744,8 +2744,10 @@ body.guide-open {
 .aipci-typing-cursor::before { content: ""; position: absolute; left: 4px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 9px 0 #fff; }
 .aipci-typing-cursor::after { content: ""; position: absolute; left: 8px; top: -6px; width: 3px; height: 5px; background: #fff; }
 .aipci-preloader.is-typing .aipci-typing-cursor { animation: aipci-cursor-type .45s steps(2, end) infinite; }
+.aipci-typing-cursor.is-blinking { animation: aipci-cursor-settle 1.15s steps(8, end) 1; }
 @keyframes aipci-cursor-type { 50% { opacity: .35; } }
 @keyframes aipci-cursor-blink { 50% { opacity: .25; } }
+@keyframes aipci-cursor-settle { 0%,100% { opacity: 1; } 12%,25%,37%,50%,62%,75%,87% { opacity: .18; } }
 .aipci-preloader-caption { margin: 8px 0 20px; color: #ddcfe0; font-family: var(--serif); font-size: 1.15rem; font-style: italic; }
 .aipci-preloader-line { width: 150px; height: 2px; overflow: hidden; background: rgba(255,250,244,.22); }
 .aipci-preloader-line span { display: block; width: 45%; height: 100%; background: #f1cddd; animation: aipci-preloader-progress 1.2s ease-in-out infinite; }

@@ -113,6 +113,7 @@ function initPreloader() {
   document.documentElement.classList.add("preloader-active");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const text = document.querySelector("#aipci-preloader-text");
+  const cursor = document.querySelector(".aipci-typing-cursor");
   const finish = () => {
     preloader.classList.add("is-done");
     document.documentElement.classList.remove("preloader-active");
@@ -131,9 +132,10 @@ function initPreloader() {
     if (index >= value.length) {
       window.clearInterval(typing);
       preloader.classList.remove("is-typing");
-      window.setTimeout(finish, 280);
+      if (cursor) cursor.classList.add("is-blinking");
+      window.setTimeout(finish, 1200);
     }
-  }, 110);
+  }, 65);
 }
 
 function setRunState(label, className) {
