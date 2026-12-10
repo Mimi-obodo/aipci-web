@@ -378,7 +378,8 @@
                   <div>
                     <label for="entity">Entity</label>
                     <select id="entity">
-                      <option value="AIPCI Netherlands BV" selected>AIPCI Netherlands BV</option>
+                      <option value="" selected>Select an entity</option>
+                      <option value="AIPCI Netherlands BV">AIPCI Netherlands BV</option>
                       <option value="AIPCI Belgium SRL">AIPCI Belgium SRL</option>
                       <option value="AIPCI Germany GmbH">AIPCI Germany GmbH</option>
                       <option value="Synthetic shared services">Synthetic shared services</option>
@@ -439,7 +440,7 @@
                   <span>This case changes pay or worker classification</span>
                 </label>
 
-                <button type="submit" class="primary" id="run-button">Send to agents</button>
+                <button type="submit" class="primary" id="run-button" disabled>Send to agents</button>
                 <p class="muted small">Offline by default. Ten jurisdictions. A human makes the final call.</p>
               </form>
 

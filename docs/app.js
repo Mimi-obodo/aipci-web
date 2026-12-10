@@ -72,7 +72,7 @@ const EXAMPLES = {
 function applyExample(name) {
   const example = EXAMPLES[name] || EXAMPLES.clean;
   $("#anomaly").value = example.anomaly;
-  $("#entity").value = example.entity || "AIPCI Netherlands BV";
+  if (example.entity) $("#entity").value = example.entity;
   $("#period-year").value = String(example.year || 2026);
   $("#period-month").value = String(example.month || 1);
   $("#classification").value = example.classification;
@@ -946,6 +946,15 @@ function wireWorkspace() {
 
   const caseForm = $("#case-form");
   if (caseForm) {
+    const updateCaseButton = () => {
+      const sendButton = $("#run-button");
+      if (sendButton) sendButton.disabled = !$("#entity").value.trim() || !$("#anomaly").value.trim();
+    };
+    ["entity", "anomaly", "period-year", "period-month", "classification", "jurisdiction"].forEach((id) => {
+      const field = $("#" + id);
+      if (field) field.addEventListener(field.tagName === "TEXTAREA" ? "input" : "change", updateCaseButton);
+    });
+    updateCaseButton();
     caseForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = $("#run-button");
