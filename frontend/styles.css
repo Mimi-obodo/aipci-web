@@ -2721,8 +2721,9 @@ body.guide-open {
 }
 
 .hero-chat-link { display: block; margin: 18px auto 0; border: 0; background: transparent; color: var(--aubergine); text-decoration: underline; cursor: pointer; font: inherit; }
-.home-star-ball { position: absolute; top: 14%; left: 8%; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(255,235,176,.85); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8cc, #dca35b 58%, #9d5d52); color: #fff8cc; box-shadow: 0 0 18px rgba(220,163,91,.65); pointer-events: none; animation: home-star-bounce 18s linear infinite; }
-.home-star-ball span { font-size: .75rem; line-height: 1; text-shadow: 0 0 7px #fff; }
+.home-star-ball { position: absolute; top: 14%; left: 8%; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(255,255,255,.95); border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff, #dce5ef 48%, #8997aa 100%); color: #fff; box-shadow: 0 0 18px rgba(220,232,245,.8); pointer-events: none; animation: home-star-bounce 18s linear infinite; }
+.home-star-ball::after { content: ""; position: absolute; z-index: -1; width: 72px; height: 2px; right: 12px; top: 16px; border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95)); transform: rotate(-32deg); transform-origin: right center; filter: drop-shadow(0 0 4px rgba(255,255,255,.8)); }
+.home-star-ball span { font-size: .75rem; line-height: 1; color: #fff; text-shadow: 0 0 7px #fff; }
 @keyframes home-star-bounce { 0% { transform: translate(0, 0); } 17% { transform: translate(55vw, 8vh); } 34% { transform: translate(83vw, 38vh); } 51% { transform: translate(38vw, 68vh); } 68% { transform: translate(7vw, 45vh); } 84% { transform: translate(73vw, 17vh); } 100% { transform: translate(0, 0); } }
 @media (prefers-reduced-motion: reduce) { .home-star-ball { animation: none; opacity: .7; } }
 .v3-page-banner { margin: -35px auto 28px; padding: 10px 14px; border: 1px solid var(--line); color: var(--muted); font-size: .75rem; text-align: center; }
