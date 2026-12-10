@@ -112,10 +112,28 @@ function initPreloader() {
   if (!preloader) return;
   document.documentElement.classList.add("preloader-active");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.setTimeout(() => {
+  const text = document.querySelector("#aipci-preloader-text");
+  const finish = () => {
     preloader.classList.add("is-done");
     document.documentElement.classList.remove("preloader-active");
-  }, reduce ? 80 : 600);
+  };
+  if (reduce) {
+    if (text) text.textContent = "A.I.P.C.I";
+    window.setTimeout(finish, 100);
+    return;
+  }
+  preloader.classList.add("is-typing");
+  const value = "A.I.P.C.I";
+  let index = 0;
+  const typing = window.setInterval(() => {
+    if (text) text.textContent = value.slice(0, index + 1);
+    index += 1;
+    if (index >= value.length) {
+      window.clearInterval(typing);
+      preloader.classList.remove("is-typing");
+      window.setTimeout(finish, 280);
+    }
+  }, 55);
 }
 
 function setRunState(label, className) {
