@@ -122,7 +122,7 @@ function initPreloader() {
   window.setTimeout(() => {
     preloader.classList.add("is-done");
     document.documentElement.classList.remove("preloader-active");
-  }, reduce ? 120 : 1400);
+  }, reduce ? 80 : 600);
 }
 
 function setRunState(label, className) {

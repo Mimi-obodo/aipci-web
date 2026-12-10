@@ -2782,7 +2782,7 @@ body.guide-open {
 .aipci-preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .aipci-preloader-mark { display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid rgba(255,250,244,.5); border-radius: 26px 26px 26px 5px; background: #c97b91; box-shadow: 0 0 0 12px rgba(201,123,145,.08), 0 18px 50px rgba(0,0,0,.22); animation: aipci-mark-breathe 2.2s ease-in-out infinite; }
 .aipci-preloader-mark span { font-family: var(--serif); font-size: 3rem; line-height: 1; }
-.aipci-preloader-name { margin: 0; color: #fff; font-family: var(--mono); font-size: clamp(1.3rem, 3vw, 2rem); letter-spacing: .38em; text-transform: uppercase; }
+.aipci-preloader-name { margin: 0; color: #fff; font-family: var(--mono); font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
 .aipci-preloader-caption { margin: 8px 0 20px; color: #ddcfe0; font-family: var(--serif); font-size: 1.15rem; font-style: italic; }
 .aipci-preloader-line { width: 150px; height: 2px; overflow: hidden; background: rgba(255,250,244,.22); }
 .aipci-preloader-line span { display: block; width: 45%; height: 100%; background: #f1cddd; animation: aipci-preloader-progress 1.2s ease-in-out infinite; }
