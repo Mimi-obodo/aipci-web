@@ -2721,6 +2721,10 @@ body.guide-open {
 }
 
 .hero-chat-link { display: block; margin: 18px auto 0; border: 0; background: transparent; color: var(--aubergine); text-decoration: underline; cursor: pointer; font: inherit; }
+.home-star-ball { position: absolute; top: 14%; left: 8%; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(255,235,176,.85); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8cc, #dca35b 58%, #9d5d52); color: #fff8cc; box-shadow: 0 0 18px rgba(220,163,91,.65); pointer-events: none; animation: home-star-bounce 18s linear infinite; }
+.home-star-ball span { font-size: .75rem; line-height: 1; text-shadow: 0 0 7px #fff; }
+@keyframes home-star-bounce { 0% { transform: translate(0, 0); } 17% { transform: translate(55vw, 8vh); } 34% { transform: translate(83vw, 38vh); } 51% { transform: translate(38vw, 68vh); } 68% { transform: translate(7vw, 45vh); } 84% { transform: translate(73vw, 17vh); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .home-star-ball { animation: none; opacity: .7; } }
 .v3-page-banner { margin: -35px auto 28px; padding: 10px 14px; border: 1px solid var(--line); color: var(--muted); font-size: .75rem; text-align: center; }
 .stage-output { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--gold); background: var(--bg-inset); color: var(--body); font-size: .82rem; line-height: 1.5; }
 .stage-output p { margin: 5px 0; }
